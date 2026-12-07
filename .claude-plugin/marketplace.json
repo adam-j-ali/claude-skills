@@ -25,10 +25,10 @@
     {
       "name": "site-forge",
       "source": "./plugins/site-forge",
-      "description": "Build a distinctive, production-grade website (and optional Remotion promo video) for any business, product, or person, then deploy it free.",
+      "description": "Build a distinctive, production-grade website (and an optional promo video) for any business, product, or person, check it with automated QA gates, then deploy it free.",
       "license": "MIT",
       "category": "development",
-      "keywords": ["website", "web-design", "landing-page", "remotion", "deploy"],
+      "keywords": ["website", "web-design", "landing-page", "promo-video", "deploy"],
       "homepage": "https://github.com/adam-j-ali/claude-skills"
     },
     {

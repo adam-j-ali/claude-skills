@@ -1,0 +1,44 @@
+{
+  "_read_me": [
+    "Every business fact the site prints lives here, and only here. Each {{...}} is a placeholder:",
+    "build.py refuses to run while one is left, so nothing invented can ship. Fill a value from the",
+    "client's own materials (their GBP, flyer, invoice, review profile, or what they told you in writing).",
+    "If you can't verify a value, empty it: an empty list or string drops that element and its links",
+    "(any element marked data-needs=\"<key>\" in src/home.tpl). Never fill a gap with a plausible guess.",
+    "schema_type: the narrowest schema.org LocalBusiness subtype that fits the WORK (HomeAndConstructionBusiness,",
+    "RoofingContractor, Plumber, HVACBusiness, MovingCompany, ProfessionalService...). Never bare LocalBusiness.",
+    "address: locality, region and country only. A service-area business publishes no street address.",
+    "reviews: copied word for word from the profile at reviews_url, with the reviewer's name as that",
+    "profile prints it. Never edited, never invented, never a rating summary in schema."
+  ],
+  "site": "https://{{CLIENT-HOST}}",
+  "name": "{{BUSINESS NAME}}",
+  "short_name": "{{SHORT NAME FOR THE LOGO}}",
+  "tagline": "{{LOGO LINE, e.g. Lawn Care Service}}",
+  "schema_type": "{{SCHEMA SUBTYPE}}",
+  "phone": "{{<phone> as the business prints it}}",
+  "phone_e164": "{{+10000000000}}",
+  "texts_ok": "{{yes, or empty if they don't take texts}}",
+  "email": "",
+  "locality": "{{HOME CITY}}",
+  "region": "{{STATE, e.g. ST}}",
+  "country": "US",
+  "area_name": "{{AREA AS LOCALS SAY IT, e.g. the metro}}",
+  "areas": ["{{TOWN 1}}", "{{TOWN 2}}", "{{TOWN 3}}"],
+  "map_query": "{{COUNTY OR METRO TO MAP, e.g. the core metro county, my state}}",
+  "map_zoom": 9,
+  "hours": [
+    {"days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "{{08:00}}", "closes": "{{17:00}}"}
+  ],
+  "same_as": [],
+  "payment": "{{HOW THEY TAKE PAYMENT, one sentence}}",
+  "proof": {"label": "{{A FACT THE CLIENT CONFIRMED, e.g. Family owned since}}", "value": "{{e.g. 2009}}"},
+  "seal": {"top": "{{UP TO 16 CHARACTERS, e.g. the metro LAWNS}}", "bottom": "{{UP TO 19 CHARACTERS}}", "center": "{{1 TO 6 CHARACTERS}}"},
+  "reviews_source": "{{WHERE THE REVIEWS LIVE, e.g. Google}}",
+  "reviews_url": "{{https://... the public review profile}}",
+  "reviews": [
+    {"text": "{{REVIEW TEXT, VERBATIM}}", "name": "{{NAME AS THE PROFILE SHOWS IT}}", "place": "{{TOWN, ST or empty}}", "date": "{{Mon DD, YYYY}}", "stars": 5}
+  ],
+  "og_alt": "{{ONE SENTENCE DESCRIBING assets/og.jpg}}",
+  "disclaimer": "{{DEMO SITES: the not-affiliated line. A real client's site: empty}}"
+}

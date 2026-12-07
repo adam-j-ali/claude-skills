@@ -7,14 +7,14 @@ fully gated and lazy — on weak/unsupported hardware it silently drops to a CSS
 fallback, so it never breaks a page.
 
 ## Contents
-- [Decision: canvas pseudo-3D vs Three.js](#decision)
+- [Decision: canvas pseudo-3D vs Three.js](#decision-canvas-pseudo-3d-vs-threejs)
 - [Canvas pseudo-3D (no bundler)](#canvas)
-- [Why gated + on-demand](#why)
-- [Capability gate + fallback](#gate)
-- [Scene, procedural geometry, lights](#scene)
-- [Orbit controls + scroll-assemble](#controls)
-- [Hover raycasting + tracked labels (anti-collision)](#labels)
-- [On-demand render loop](#loop)
+- [Why gated + on-demand](#why-gated--on-demand)
+- [Capability gate + fallback](#capability-gate--fallback)
+- [Scene, procedural geometry, lights](#scene-procedural-geometry-lights)
+- [Orbit controls + scroll-assemble](#orbit-controls--scroll-assemble)
+- [Hover raycasting + tracked labels (anti-collision)](#hover-raycasting--tracked-labels-anti-collision)
+- [On-demand render loop](#on-demand-render-loop)
 
 <a id="decision"></a>
 ## Decision: canvas pseudo-3D vs Three.js
@@ -120,11 +120,15 @@ Import map in `<head>`:
 ```html
 <script type="importmap">
 { "imports": {
-  "three": "https://example-business.com/npm/three@0.179.0/build/three.module.min.js",
-  "three/addons/": "https://example-business.com/npm/three@0.179.0/examples/jsm/"
+  "three": "https://cdn.jsdelivr.net/npm/three@0.179.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.0/examples/jsm/"
 }}
 </script>
 ```
+
+The 0.179.0 (r179) pin dates from when this file was written, 2026-06-22. The video kits pin
+r185 (`hyperframes-video.md`) and r186 (`remotion-video.md`); check the current release before
+a new build.
 
 <a id="gate"></a>
 ## Capability gate + fallback
@@ -179,6 +183,20 @@ const meshes = LAYERS.map(L => new THREE.Mesh(
 meshes.forEach(m => group.add(m));
 ```
 (`aY` = assembled Y, `eY` = exploded Y — used by scroll-assemble below.)
+
+**A product model that looks "blanched" (flat, pale, washed out) on a dark page (a client site, Oct 21 2026).** Adam: "the
+disk is like blanched? too bright?". Measured on the render: the whole top face sat at one lightness (HSL L 0.80 to 0.83)
+from edge to edge, against L 0.47 in the company's own photo of the film. Three causes, each checked by changing one
+thing at a time:
+- The environment map came from a "studio" scene with a mid-grey 9 x 9 ceiling panel. Its reflection spread evenly over
+  the whole face and laid a grey veil on it. Lowering exposure alone barely moved it (L 0.83 to 0.77).
+- The key was a wide spotlight (0.6 rad cone), so the whole disc sat in its flat core: no lit side, no shaded side.
+- Exposure pushed the face into the tone curve's shoulder, where every value flattens toward white.
+The fix that gave it form: a near-black studio (ceiling and floor about 0.05 to 0.08), so reflections show only the
+softbox as one streak; environment intensity down to 0.2; a narrow key (0.29 rad, penumbra 1) from one side, so its
+pool falls off across the face; exposure 0.82; and a slightly deeper base color. Tune it with URL parameters read into
+the light and material values (one build, many variants in one browser session, tiled into a sheet), then hard-code
+the winner and delete the parameters.
 
 <a id="controls"></a>
 ## Orbit controls + scroll-assemble
@@ -462,6 +480,10 @@ reads as a blink.
 Neither separates popping from movement. Use the ratio arithmetic above instead.
 
 ### Cursor interaction
+
+**Scope first:** cursor reactivity belongs on Adam's own site only. Everywhere else the house rule
+is "No custom cursor. Ever." (`~/.claude/reference/ui-rules.md`), unless a named profile bend
+allows it (`design-profiles.md`).
 
 - **Repulsor, never attractor.** An attractor drags a body toward the pointer on
   approach, then the direction flips 180 degrees the instant the pointer crosses

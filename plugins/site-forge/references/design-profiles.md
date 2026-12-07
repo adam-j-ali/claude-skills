@@ -1,6 +1,6 @@
 # Design profiles
 
-*Created 2026-07-30, after Adam looked at the LATENT photography build next to two
+*Created 2026-07-30, after Adam looked at the portfolio build photography build next to two
 Italian photographer sites and said the rules were holding it back: "it works for
 the services stuff but if its a diff animal then it should be way diff."*
 
@@ -10,14 +10,15 @@ the services stuff but if its a diff animal then it should be way diff."*
 
 ## The problem this solves
 
-Every rule in `~/.claude/CLAUDE.md` was learned building **local trades and services
+Every rule in `~/.claude/reference/ui-rules.md` (Adam's UI rules, moved there from
+`~/.claude/CLAUDE.md` on 2026-10-05) was learned building **local trades and services
 demo sites**: roofers, junk haulers, lawn care, a barbershop, a small-engine shop.
 Twenty-six of them. The rules are good and they were expensive to learn.
 
 They are also, silently, a **genre**. A wedding photographer is not a roofer, and a
 rule that reads as craft on a roofer's site reads as timidity on a photographer's.
 Applying one set of aesthetic instincts to both produces a competent trades site
-wearing a portfolio's photographs, which is what the first LATENT build was.
+wearing a portfolio's photographs, which is what the first the portfolio build build was.
 
 So the rules split in two, and only one half is negotiable.
 
@@ -40,7 +41,7 @@ is wrong.
 | Keyboard | Every interactive element reachable and operable. Visible focus. No hover-only paths. |
 | Structured data | JSON-LD, narrowest fitting schema.org type, never bare `LocalBusiness`. |
 | Social card | The full sixteen og/twitter tags, every page, absolute URLs, self-referential `og:url`. |
-| Security | The seven headers. CSP generated per site. |
+| Security | The security header set in `seo-security-audit.md#security-headers` (eight, with a build-hashed CSP). CSP generated per site. |
 | Publishing | Ship an explicit `dist/`. Never the project root. |
 | Truth | No invented facts presented as real. Unverified claims disclosed. |
 | Crawlability | Copy lives in the markup. JS may filter or reveal it, never be its only source. |
@@ -63,6 +64,25 @@ em-dashes · colour restraint · photo mask rotation · band padding rhythm.
 **A profile bends a default by naming it and saying why.** Silent divergence is drift,
 not design.
 
+**Adam can also bend a default for ONE build by asking for it.** the seafood build (2026-09-23): 3D and
+particles on a client demo. Record it in that build's `DESIGN.md` as a declared bend; it does not
+become the profile's default, and the craft floor still holds (reduced motion, no glow or pulse,
+no autonomous loop on the page). How it was done: `field-lessons.md` #358 and #359.
+
+<a id="trap-tags-bend"></a>
+**Named bend: uppercase trap tags (the seafood build, approved by Adam, 2026-09-23).** The frontend-design
+plugin's Sep 2 2026 update lists all-caps labels and an eyebrow over every heading as AI tells, and
+`design-stack.md` takes taste-skill's limit of one eyebrow per three sections. A trap tag
+(`signature-pieces.md` 1: a short uppercase label drawn as the plastic tag stamped and hung on a
+trap, used for eyebrows, grade buttons and tabs, tracking .06em) is allowed anyway, as a declared
+bend with this reason: it's a signature piece built from the client's own world on the build Adam
+called "actually amazing" (he named "the text bubbles, the wiggles", which `world-kit.md` maps to
+the tags that swing once on hover, and "love the theme like ropes and stuff"). A template eyebrow
+has none of that. The
+bend covers that device and its re-skins (nursery tags, load tickets, paint chips): the label is a
+drawn object, still under .12em tracking, and still within one eyebrow per three sections. A plain
+tracked caps label above a heading stays banned.
+
 ---
 
 ## How to use this
@@ -83,7 +103,7 @@ not design.
 |---|---|---|
 | **`local-service`** | Trades, home services, local businesses with a phone number and a service area. **The default.** | this file, below |
 | **`creative-portfolio`** | Photographers, designers, artists, studios. Work is the product; the site is a gallery. | `profile-creative-portfolio.md` |
-| **`personal-agency`** | Adam's own brand and agency site. | `profile-personal-agency.md` |
+| **`personal-agency`** | Adam's own agency site: agency.example (the agency site), filled from the real brief 2026-10-05. | `profile-personal-agency.md` |
 
 More get added as they earn it. A profile is worth creating when a *second* build in
 the same genre hits the same fights with the defaults.
@@ -92,7 +112,7 @@ the same genre hits the same fights with the defaults.
 
 ## Profile: `local-service` (the default)
 
-This is what every rule in CLAUDE.md already assumes. Written down so it is a choice
+This is what every rule in `ui-rules.md` already assumes. Written down so it is a choice
 rather than the universe.
 
 **Who it serves.** Someone with a problem right now: a leaking roof, a dead mower, a
@@ -119,6 +139,16 @@ only. Alternating band tone. Dividers between sections. No em-dashes.
 **Where this profile is genuinely right and portfolios are wrong:** a trades customer
 does not want atmosphere. They want the phone number. Every ounce of restraint the
 portfolio profile spends on mood, this one spends on clarity.
+
+**Clarity does not mean the generic kit (added 2026-09-23).** The seafood build build kept
+every clarity rule above (open-now line, text-to-order in the header, prices on the page, a map,
+reviews linked to source) and replaced the kit's cards, stat bands and fade-ups with devices
+drawn from the business's own world: trap tags, rope and buoys, a claw tray drawn to weight, a
+text-message bubble, a season line with the boat at today. It is the build Adam called
+"actually amazing". Read `world-kit.md` at Phase 2 on every local-service build: the profile
+sets the priorities, the world kit sets what the page is made of, and it is derived fresh for
+each client. Motion stays restrained in the sense that matters: nothing loops, one staged
+entrance, and every movement answers an action (`motion-vocabulary.md`).
 
 ---
 
@@ -157,3 +187,29 @@ is about the artefact and these are about the **method**:
 
 **Craft floor addition, non-bendable on any profile:** every interactive control
 is exercised in a real browser before a build is called done.
+
+## Candidate profile: `travel-operator` (ONE build so far, not yet a profile)
+
+the tour-company build (2026-09-13/14) fought these against `local-service`; a second travel or tour
+build hitting the same fights promotes this to a profile:
+- **Photographs are the product.** The gallery is the first band after the hero, big, uncropped
+  (natural aspect), grows a lot on hover, opens on click. Every photo the owner has appears
+  somewhere (a slug-to-pages table proves it); "our trips" holds owner photos only. Colour
+  grading is one look across every rendition; the contact-sheet doctrine of `creative-portfolio`
+  does NOT apply (never `colour-system.py --write` on a travel site).
+- **Fewer, taller, warmer bands.** Every band fits one laptop screen (1440x815). Stats bands,
+  scroll scrubs, promo videos and "signature routes" lists were all cut as noise; route facts
+  folded into the trip cards. Warm sand palette (paper #FAF5E8, limestone #F1E9D6, tint
+  #E8DDC3, brass #8A5418, ink #1E1A12) with lapis as the one cool accent.
+- **Display serif with real weight.** Fraunces variable, headings 600, hero 650; a 400-only face
+  propped up with a text-stroke was rejected. **This is an undeclared bend that should have been
+  declared:** Fraunces is banned by name as a display serif (`design-stack.md`, taste-skill) and
+  `profile-creative-portfolio.md` says "Not Fraunces". Recorded here on 2026-10-13 as a one-build
+  bend for the tour-company build, with the reason given at the time (a display serif with real weight, after a
+  400-only face was rejected); a second travel build should pick another weighted serif.
+- **Route films per journey page**, map-driven motion graphics, not a home-page promo.
+- **Native scroll.** Lenis felt sluggish on a photo-heavy page; removed.
+- **No invented facts anywhere**: nights per stop marked indicative, no reviews section (none
+  exist), no Seller of Travel number until the owner supplies it, the demo disclaimer stays.
+- Craft floor unchanged; the local-service conversion furniture (sticky bar, tel links) stays,
+  but the phone bar hides over the hero and slides in with the solid header.

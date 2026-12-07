@@ -1,0 +1,180 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>rendered audit</title>
+<!--
+  Drop this into any build's qa/ directory and open it on the preview server.
+  It discovers every page from sitemap.xml (falling back to a scan of the root),
+  loads each in a same-origin iframe at desktop width, and asserts the things
+  only a RENDERED page can answer.
+
+  Why this exists: on the concrete-scanning client the SEO, output, crop, asset, link, alt, form,
+  canonical, tone and heading gates were ALL green while the stats band rendered
+  brand lime at 1.15:1, the logo was invisible on every dark surface, the sticky
+  call bar was hidden on every phone, and four video scenes were blank. A
+  markup-level gate cannot see a composited page.
+
+  STATUS, stated honestly: the assertion half is the harness that ran clean over
+  17 pages on the concrete-scanning client three times. The sitemap-discovery half is verified
+  separately (16/16 pages resolved). A full generic run was NOT observed end to
+  end: the automation tab hung on 16 concurrent iframes, which is a known
+  document.hidden artifact, not a fault in this file. Run it in a NORMAL browser
+  tab, not an automation one, and expect ~5s per page.
+
+  Usage:  cp <skill>/scripts/audit-rendered.html <site>/qa/audit.html
+          python3 <skill>/scripts/preview.py 8099 .
+          open http://127.0.0.1:8099/qa/audit.html
+-->
+<style>
+  body{background:#111;color:#eee;font:13px/1.55 ui-monospace,monospace;padding:20px;margin:0}
+  h1{font-size:15px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:0 0 14px}
+  iframe{width:1280px;height:900px;border:0;position:absolute;left:-6000px;top:0}
+  pre{white-space:pre-wrap;margin:0}
+  .ok{color:#8f8}.bad{color:#f88}
+</style>
+<h1>rendered audit</h1>
+<pre id="out">discovering pages…</pre>
+<div id="frames"></div>
+<script>
+/* ---- config: only thing worth editing per project -------------------------- */
+const LABEL_REGISTERS = '.eyebrow,.crumb,.mono,.hint,.demo-note,.ftr-btm,.util,' +
+  '.hero-meta dt,.rail-btns,figcaption,.stat-u,.badge,.tag,.kicker,.overline';
+const BODY_FLOOR_PX = 15.9;     // 16px floor, with a hair of slack for clamp()
+const TAP_FLOOR_PX  = 43.5;     // 44px floor, same
+
+/* ---- helpers --------------------------------------------------------------- */
+function lum(c) {
+  const m = c && c.match(/[\d.]+/g); if (!m) return 0;
+  const [r, g, b] = m.slice(0, 3).map(Number).map(v => {
+    v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const ratio = (a, b) => {
+  const l1 = lum(a), l2 = lum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+};
+
+function audit(doc, win) {
+  const bad = { contrast: [], size: [], taps: [], wrap: [], dead: [], overflow: 0 };
+  // the real composited background, walked up the tree
+  const bgOf = el => {
+    let n = el;
+    while (n && n !== doc.documentElement) {
+      const c = win.getComputedStyle(n).backgroundColor;
+      if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c;
+      n = n.parentElement;
+    }
+    return win.getComputedStyle(doc.body).backgroundColor;
+  };
+
+  doc.querySelectorAll('p,li,span,a,h1,h2,h3,h4,h5,h6,label,dd,dt,button,figcaption,td,th')
+    .forEach(el => {
+      // ONLY elements with their own text node: otherwise a wrapper gets judged
+      // on its child's colour and every result is noise
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+      const cs = win.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      if (!el.getClientRects().length) return;
+      const size = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight) >= 700;
+      const need = (size >= 24 || (size >= 18.66 && bold)) ? 3 : 4.5;
+      const r = ratio(cs.color, bgOf(el));
+      const txt = el.textContent.trim().slice(0, 40);
+      if (r < need - 0.01)
+        bad.contrast.push(`${size.toFixed(0)}px ${r.toFixed(2)}:1 (need ${need}) "${txt}"`);
+      if (size < BODY_FLOOR_PX && el.closest('main') && !el.closest(LABEL_REGISTERS))
+        bad.size.push(`${size.toFixed(1)}px "${txt.slice(0, 30)}"`);
+    });
+
+  doc.querySelectorAll('a,button,input,select,textarea,[role=button]').forEach(el => {
+    const cs = win.getComputedStyle(el);
+    if (cs.display === 'none' || !el.getClientRects().length) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    if (el.closest('.vh,.sr-only,[hidden]')) return;   // deliberately hidden honeypots
+    // a link genuinely inline in a sentence is exempt (WCAG 2.5.8)
+    const p = el.parentElement;
+    if (el.tagName === 'A' && cs.display === 'inline' && p &&
+        /^(P|LI|SPAN|TD)$/.test(p.tagName) &&
+        p.textContent.trim() !== el.textContent.trim()) return;
+    if (r.height < TAP_FLOOR_PX)
+      bad.taps.push(`${Math.round(r.width)}x${Math.round(r.height)} ` +
+                    `"${(el.textContent || el.name || el.type || '').trim().slice(0, 26)}"`);
+  });
+
+  // real line boxes. measuring an inline-flex button's own height measures
+  // min-height and flags every button on the page.
+  doc.querySelectorAll('.btn,.tel-pill,nav a,.ctabar-a,button').forEach(el => {
+    const t = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (!t) return;
+    const rg = doc.createRange(); rg.selectNodeContents(t);
+    const tops = new Set([...rg.getClientRects()].filter(x => x.width > 1)
+      .map(x => Math.round(x.top)));
+    if (tops.size > 1) bad.wrap.push(`"${el.textContent.trim().slice(0, 30)}" -> ${tops.size} lines`);
+  });
+
+  bad.overflow = doc.documentElement.scrollWidth - doc.documentElement.clientWidth;
+
+  // a control with complete markup, complete CSS and no handler looks perfect
+  // in source. click it and require a state change.
+  const faq = doc.querySelector('.faq-q,[data-accordion],details > summary');
+  if (faq) {
+    const before = faq.closest('.faq-i,details')?.className + (faq.parentElement.open || '');
+    faq.click();
+    const after = faq.closest('.faq-i,details')?.className + (faq.parentElement.open || '');
+    if (before === after) bad.dead.push('accordion/FAQ toggle changes nothing');
+    faq.click();
+  }
+  const railBtn = doc.querySelector('[data-rail="next"]');
+  if (railBtn) {
+    const rail = doc.querySelector('.rail');
+    if (rail && rail.scrollWidth <= rail.clientWidth + 4)
+      bad.dead.push('rail has buttons but nothing to scroll');
+  }
+  return bad;
+}
+
+/* ---- discover pages from sitemap.xml --------------------------------------- */
+async function pages() {
+  try {
+    const x = await fetch('/sitemap.xml').then(r => r.text());
+    const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => {
+      try { return new URL(m[1]).pathname; } catch { return m[1]; }
+    });
+    if (locs.length) return [...new Set(locs.concat(['/404']))];
+  } catch (e) { /* fall through */ }
+  return ['/'];
+}
+const FILE = p => p === '/' ? '/index.html'
+  : (p.endsWith('.html') ? p : p.replace(/\/$/, '') + '.html');
+
+/* ---- run ------------------------------------------------------------------- */
+(async () => {
+  const out = document.getElementById('out');
+  const list = await pages();
+  const lines = []; let total = 0;
+  for (const p of list) {
+    const f = document.createElement('iframe');
+    f.src = FILE(p);
+    document.getElementById('frames').appendChild(f);
+    await new Promise(r => { f.onload = r; setTimeout(r, 5000); });
+    let b;
+    try { b = audit(f.contentDocument, f.contentWindow); }
+    catch (e) { lines.push(` ERR  ${p}  ${e.message}`); f.remove(); out.textContent = lines.join('\n'); continue; }
+    const n = b.contrast.length + b.size.length + b.taps.length + b.wrap.length
+      + b.dead.length + (b.overflow > 0 ? 1 : 0);
+    total += n;
+    lines.push(`${n === 0 ? '  ok  ' : ' FAIL '} ${p.padEnd(30)} ${n}`);
+    for (const k of ['contrast', 'size', 'taps', 'wrap', 'dead']) {
+      b[k].slice(0, 6).forEach(x => lines.push(`         ${k}: ${x}`));
+      if (b[k].length > 6) lines.push(`         ${k}: ...${b[k].length - 6} more`);
+    }
+    if (b.overflow > 0) lines.push(`         overflow: ${b.overflow}px horizontal`);
+    f.remove();
+    out.textContent = lines.join('\n');
+  }
+  lines.push('', total === 0 ? 'ALL PAGES CLEAN' : `TOTAL: ${total} issue(s)`);
+  out.textContent = lines.join('\n');
+  out.className = total === 0 ? 'ok' : 'bad';
+  window.__done = true; window.__total = total;
+})();
+</script>

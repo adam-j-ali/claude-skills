@@ -1,105 +1,278 @@
 <!DOCTYPE html>
-<!-- ============================================================================
-  STARTING SKELETON — a working floor, NOT a template to fill in.
-  Reshape sections, aesthetic, structure, and motion to the brief. Delete what
-  you don't need; the only "keep" parts are the scroll wiring + reduced-motion
-  guard + reveal helper. Derive a fresh theme (see references/aesthetics.md).
-  Verify/refresh CDN SRI hashes at example-business.com before shipping.
-============================================================================ -->
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- =============================================================================
+  ONE-FILE STARTING SKELETON: a working floor, NOT a template to fill in.
+  Reshape the sections, aesthetic and structure to the brief; derive a fresh theme
+  (references/aesthetics.md). What stays: the head (social tags, JSON-LD, fonts),
+  the floors in the CSS, native scroll, and the reveal helper's two rules (it hides
+  only what starts below the fold, and only from script).
+
+  TITLE: the business name first, under 60 characters. META_DESCRIPTION: 70 to 165.
+  PROOF_TEXT: a fact the client confirmed, never a claim you made up. DISCLAIMER: demo
+  sites only (the not-affiliated line); delete that <p> on a real client's site.
+  Every double-brace token is a placeholder. qa-static.py fails on any left behind, and a fact
+  you can't verify gets deleted, never guessed: no invented phone, address, hours,
+  rating or review. Image width/height come from the file itself.
+
+  Fonts are self-hosted, the fleet's way: copy assets/templates/terrain/assets/fonts/
+  to <site>/assets/fonts/ (Archivo + Source Sans 3, SIL OFL, made by
+  ~/money/_tools/selfhost-fonts.py). For another pairing, run terrain/skin.py's font
+  step or the _tools route (selfhost-fonts.py, then wire-fonts.py); keep the
+  '<Family> Fallback' faces IN the stacks below or the swap re-wraps the page.
+
+  One page inlines its whole stylesheet (references/performance.md: correct for a
+  genuinely single page). Next to this file ship robots.txt, sitemap.xml and the
+  _headers at the bottom of this file, then publish dist/ only:
+  make-dist.py, prune-dist.py, deploy-netlify.sh dist <name> (the owner's go, every time).
+============================================================================== -->
 <title>{{TITLE}}</title>
-<meta name="description" content="{{META_DESCRIPTION}}" />
-<!-- fonts: pick a distinctive display + clean body pairing (NOT Inter/Roboto/Arial) -->
-<link rel="preconnect" href="https://example-business.com" />
-<link rel="preconnect" href="https://example-business.com" crossorigin />
-<link href="https://example-business.com/css2?family={{DISPLAY_FONT}}&family={{BODY_FONT}}&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://example-business.com/npm/lenis@1.3.23/dist/lenis.css"
-  integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous" />
+<meta name="description" content="{{META_DESCRIPTION}}">
+<link rel="canonical" href="{{SITE}}/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1F3B33">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{BUSINESS_NAME}}">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="{{SITE}}/">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{META_DESCRIPTION}}">
+<meta property="og:image" content="{{SITE}}/assets/og.jpg">
+<meta property="og:image:width" content="{{OG_WIDTH}}">
+<meta property="og:image:height" content="{{OG_HEIGHT}}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="{{OG_ALT}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{META_DESCRIPTION}}">
+<meta name="twitter:image" content="{{SITE}}/assets/og.jpg">
+<meta name="twitter:image:alt" content="{{OG_ALT}}">
+<link rel="preload" href="/assets/fonts/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxKsv4Rn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/nwpStKy2OAdR1K-IwhWudF-R3w8aZejf5Hc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
+  /* A fresh palette and type per brief: these are placeholders. Every colour is a token,
+     and every text/background pair clears 4.5:1 (measure: scripts/token-contrast.py). */
   :root{
-    /* derive a FRESH palette + type per brief — these are placeholders */
-    --ink:#111; --surface:#fff; --line:#e5e5e5;
-    --accent:#c75d36; --accent-deep:#a8492a;
-    --serif:"{{DISPLAY_FONT}}",Georgia,serif; --sans:"{{BODY_FONT}}",system-ui,sans-serif;
-    --ease:cubic-bezier(.2,.8,.2,1);
+    --paper:#FFFFFF; --ink:#141414; --muted:#545454; --line:#E2E2E2; --tint:#F3F5F4;
+    --brand:#1F3B33; --accent:#B4512A; --accent-d:#913F20;
+    --display:'Archivo','Archivo Fallback',system-ui,sans-serif;
+    --body:'Source Sans 3','Source Sans 3 Fallback',system-ui,sans-serif;
+    --ease:cubic-bezier(.22,.8,.26,1); --bar-h:0px;
   }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html.lenis,html.lenis body{height:auto}
-  .lenis.lenis-smooth{scroll-behavior:auto!important}
-  body{font-family:var(--sans);color:var(--ink);background:var(--surface);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  h1,h2,h3{font-family:var(--serif);line-height:1.05;letter-spacing:-.02em}
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+  body{margin:0;font-family:var(--body);font-size:1rem;line-height:1.65;color:var(--ink);background:var(--paper)}
   img{display:block;max-width:100%;height:auto}            /* prevents the stretch bug */
-  .wrap{max-width:1200px;margin:0 auto;padding:0 32px}
-  .pad{padding:120px 0}
-  .reveal{opacity:0;transform:translateY(40px)}            /* animated in by ScrollTrigger */
-  @media (max-width:620px){.wrap{padding:0 20px}.pad{padding:74px 0}}
+  a{color:inherit}
+  h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0 0 .5em;font-weight:800;color:var(--ink)}
+  h1{font-size:clamp(2.4rem,6vw,4.25rem);padding-bottom:.05em}
+  h2{font-size:clamp(1.9rem,4vw,2.75rem)}
+  p{margin:0 0 1.1em}
+  .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+  .band{padding-block:clamp(64px,9vw,120px)}
+  .tint{background:var(--tint)}
+  .muted{color:var(--muted)}
+  .kicker{display:block;font-family:var(--body);font-size:.875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin-bottom:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:8px;font-weight:700}
+  .skip:focus{top:12px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  /* header: brand + in-page links; on a phone the links drop below the brand, no script needed */
+  .top{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:72px}
+  .brand{font-family:var(--display);font-weight:800;font-size:1.25rem;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+  .links{display:flex;gap:4px 18px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+  .links a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+  .links a:hover{color:var(--accent)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;
+    font:700 1rem/1.2 var(--body);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:background .2s,color .2s}
+  .btn-main{background:var(--accent);color:var(--paper)}
+  .btn-main:hover{background:var(--accent-d)}
+  .btn-line{border-color:var(--ink);color:var(--ink)}
+  .btn-line:hover{background:var(--ink);color:var(--paper)}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+
+  .hero{padding-block:clamp(48px,8vw,104px)}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
+  .hero .lede{font-size:clamp(1.125rem,2vw,1.3rem);max-width:46ch;color:var(--muted)}
+  .hero figure{margin:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;width:100%}
+  .hero figure img{width:100%;height:100%;object-fit:cover}
+  @media (max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:26px}
+  .card p{margin:0;color:var(--muted)}
+  @media (max-width:820px){.grid3{grid-template-columns:1fr}}
+  .cta{background:var(--brand);color:var(--paper)}
+  .cta h2,.cta .kicker{color:var(--paper)}
+  .cta .btn-line{border-color:var(--paper);color:var(--paper)}
+  .cta :focus-visible{outline-color:var(--paper)}
+
+  footer{padding-block:40px calc(40px + var(--bar-h));border-top:1px solid var(--line);color:var(--muted)}
+  footer p{margin:0}
+  .disc{margin-top:12px}
+
+  /* phone action bar: the two hero actions, always in reach. Delete with the brief's phone. */
+  .callbar{display:none}
+  @media (max-width:820px){
+    :root{--bar-h:72px}
+    .callbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  }
+
+  /* reveal: script adds .rv-wait to content BELOW the fold only, so nothing on the first
+     screen animates in, and with scripts off nothing is ever hidden */
+  .rv-wait{opacity:0;transform:translateY(16px)}
+  .rv-in{transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
 </style>
+<!-- JSON-LD: the narrowest LocalBusiness subtype that fits the WORK, never bare LocalBusiness.
+     Only facts the client gave you in writing. Delete a line you can't verify. A service-area
+     business publishes no street address. Never aggregateRating on the business's own site.
+     Add openingHoursSpecification, sameAs and a square logo ImageObject only when they're real. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"{{SCHEMA_TYPE}}","@id":"{{SITE}}/#business","name":"{{BUSINESS_NAME}}","url":"{{SITE}}/",
+  "telephone":"{{PHONE_E164}}","image":"{{SITE}}/assets/og.jpg",
+  "address":{"@type":"PostalAddress","addressLocality":"{{LOCALITY}}","addressRegion":"{{REGION}}","addressCountry":"US"},
+  "areaServed":[{"@type":"City","name":"{{TOWN}}"}]},
+ {"@type":"WebSite","@id":"{{SITE}}/#website","name":"{{BUSINESS_NAME}}","url":"{{SITE}}/","publisher":{"@id":"{{SITE}}/#business"}}
+]}
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">{{BUSINESS_NAME}}</a>
+    <nav aria-label="Main">
+      <ul class="links">
+        <li><a href="#work">What we do</a></li>
+        <li><a href="#proof">Why us</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-  <!-- ▸ HERO — reshape: layout, copy, media, the one memorable moment -->
-  <section class="hero pad"><div class="wrap">
-    <h1>{{HERO_HEADLINE}}</h1>
-    <p class="reveal">{{HERO_SUB}}</p>
-  </div></section>
+<main id="main">
+  <!-- HERO: the first screen. Nothing here animates in on load. -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1><span class="kicker">{{BUSINESS_NAME}} in {{LOCALITY}}</span><span class="sr">: </span>{{HERO_HEADLINE}}</h1>
+        <p class="lede">{{HERO_SUB}}</p>
+        <div class="btns">
+          <a class="btn btn-main" href="#contact">{{PRIMARY_ACTION}}</a>
+          <a class="btn btn-line" href="tel:{{PHONE_E164}}">{{PHONE}}</a>
+        </div>
+      </div>
+      <figure><img src="/assets/img/hero.jpg" alt="{{HERO_ALT}}" width="{{HERO_WIDTH}}" height="{{HERO_HEIGHT}}" fetchpriority="high"></figure>
+    </div>
+  </section>
 
-  <!-- ▸ CONTENT — services / story / proof / gallery — pick what the brief needs -->
-  <section class="pad"><div class="wrap reveal">
-    <!-- compose components from references/ here (carousel, video, counters, 3D…) -->
-  </div></section>
+  <!-- CONTENT: services, story, proof, gallery. Compose components from references/ here. -->
+  <section class="band tint" id="work">
+    <div class="wrap">
+      <span class="kicker">What we do</span>
+      <h2>{{SECTION_HEADLINE}}</h2>
+      <div class="grid3">
+        <div class="card rv"><h3>{{ITEM_1}}</h3> <p>{{ITEM_1_TEXT}}</p></div>
+        <div class="card rv"><h3>{{ITEM_2}}</h3> <p>{{ITEM_2_TEXT}}</p></div>
+        <div class="card rv"><h3>{{ITEM_3}}</h3> <p>{{ITEM_3_TEXT}}</p></div>
+      </div>
+    </div>
+  </section>
 
-  <!-- ▸ CTA — contact / lead form (see references/components.md → Netlify Forms) -->
-  <section class="cta pad"><div class="wrap reveal">
-    <h2>{{CTA_HEADLINE}}</h2>
-  </div></section>
+  <section class="band" id="proof">
+    <div class="wrap rv">
+      <span class="kicker">Why us</span>
+      <h2>{{PROOF_HEADLINE}}</h2>
+      <p class="muted">{{PROOF_TEXT}}</p>
+    </div>
+  </section>
 
-  <footer class="pad"><div class="wrap">
-    <p>{{FOOTER}}</p>
-    <!-- demo sites: add a not-affiliated disclaimer line here -->
-  </div></footer>
+  <!-- CTA: contact or lead form (references/components.md, Netlify Forms) -->
+  <section class="band cta" id="contact">
+    <div class="wrap rv">
+      <span class="kicker">Contact</span>
+      <h2>{{CTA_HEADLINE}}</h2>
+      <div class="btns">
+        <a class="btn btn-main" href="tel:{{PHONE_E164}}">Call {{PHONE}}</a>
+        <a class="btn btn-line" href="sms:{{PHONE_E164}}">Send a text</a>
+      </div>
+    </div>
+  </section>
+</main>
 
-<!-- GSAP core + ScrollTrigger + Lenis (CDN, all SRI-pinned). Re-verify hashes at jsdelivr if you bump versions. -->
-<script src="https://example-business.com/npm/gsap@3.15.0/dist/gsap.min.js"
-  integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
-<script src="https://example-business.com/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"
-  integrity="sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF" crossorigin="anonymous"></script>
-<script src="https://example-business.com/lenis@1.3.23/dist/lenis.min.js"
-  integrity="sha384-iiCtod6ZId6zT42Bar9EFXNKZh8X4VliWYWFOuY3/t1AxCvLejXExXcbluoc57CJ" crossorigin="anonymous"></script>
+<footer>
+  <div class="wrap">
+    <p>&copy; {{YEAR}} {{BUSINESS_NAME}}, {{LOCALITY}}, {{REGION}}</p>
+    <!-- demo sites only: the not-affiliated line, e.g. "This site is a demonstration built for..." -->
+    <p class="disc">{{DISCLAIMER}}</p>
+  </div>
+</footer>
+
+<div class="callbar">
+  <a class="btn btn-line" href="tel:{{PHONE_E164}}">Call</a>
+  <a class="btn btn-main" href="#contact">{{PRIMARY_ACTION}}</a>
+</div>
+
 <script>
-  const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gsap = window.gsap;
-  gsap.registerPlugin(window.ScrollTrigger);
-  const ST = window.ScrollTrigger;
-
-  // --- single scroll authority: Lenis drives ScrollTrigger off one ticker ---
-  let lenis;
-  if (!RM) {
-    lenis = new window.Lenis({ duration: 1.1, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-    lenis.on('scroll', ST.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-  // smooth anchor links through Lenis
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const id = a.getAttribute('href'); if (id.length < 2) return;
-    const el = document.querySelector(id); if (!el) return;
-    e.preventDefault();
-    lenis ? lenis.scrollTo(el, { offset: -10 }) : el.scrollIntoView({ behavior: 'smooth' });
-  }));
-
-  // --- scroll reveals (reduced-motion shows everything immediately) ---
-  if (RM) {
-    gsap.set('.reveal', { opacity: 1, y: 0 });
-  } else {
-    ST.batch('.reveal', {
-      start: 'top 86%',
-      onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: .9, stagger: .08, ease: 'power3.out', overwrite: true })
+(function () {
+  'use strict';
+  // Native scroll by default (references/motion-vocabulary.md). Add GSAP or Lenis only when the
+  // brief earns a scroll-driven scene, and say why in the plan (references/stack-and-wiring.md).
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) { return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) { return; }
+      e.target.classList.add('rv-in');
+      e.target.classList.remove('rv-wait');
+      io.unobserve(e.target);
     });
-  }
-  // add per-section component IIFEs here (see references/components.md)
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  var fold = window.innerHeight;
+  [].forEach.call(document.querySelectorAll('.rv'), function (el) {
+    if (el.getBoundingClientRect().top > fold) { el.classList.add('rv-wait'); io.observe(el); }
+  });
+  window.addEventListener('beforeprint', function () {
+    [].forEach.call(document.querySelectorAll('.rv-wait'), function (el) { el.classList.remove('rv-wait'); });
+  });
+})();
 </script>
+<!-- =============================================================================
+  _headers to ship beside this file (the eight-header set, references/seo-security-audit.md).
+  The CSP hashes the inline <style> and <script> exactly as written, so re-run this after
+  every edit to either:
+    python3 -c "import re,sys,hashlib,base64;h=open(sys.argv[1]).read();print(*(\"'sha256-\"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+\"'\" for s in re.findall(r'<(?:style|script)>(.*?)</(?:style|script)>',h,re.S)))" index.html
+
+  /*
+    X-Frame-Options: DENY
+    X-Content-Type-Options: nosniff
+    Referrer-Policy: strict-origin-when-cross-origin
+    Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()
+    Strict-Transport-Security: max-age=31536000; includeSubDomains
+    Cross-Origin-Opener-Policy: same-origin
+    Cross-Origin-Resource-Policy: same-origin
+    Content-Security-Policy: default-src 'self'; script-src 'self' SCRIPT-HASH; style-src 'self' STYLE-HASH; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+  /assets/fonts/*
+    Cache-Control: public, max-age=31536000, immutable
+
+  robots.txt:  User-agent: *  /  Allow: /  /  Sitemap: {{SITE}}/sitemap.xml
+  sitemap.xml: one <url><loc>{{SITE}}/</loc><lastmod>the date the content last changed</lastmod></url>
+============================================================================== -->
 </body>
 </html>

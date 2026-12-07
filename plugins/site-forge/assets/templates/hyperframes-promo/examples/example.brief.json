@@ -1,0 +1,136 @@
+{
+  "slug": "example",
+  "business": "Example Window & Gutter Cleaning",
+  "trade": "window and gutter cleaning",
+  "area": "Hometown",
+  "site": "~/sites/example",
+  "photos_dir": "~/sites/example/assets",
+  "_note_photos": "photos_dir is the site's own assets folder. Every scene's image must exist there, or that scene fails to copy: look before choosing. promo.py ignores keys it doesn't read, this one included.",
+  "palette": {
+    "ink": "#0f2a3c",
+    "ink2": "#1d3c50",
+    "accent": "#1a7fd4",
+    "accent_soft": "#a9d5f5",
+    "accent2": "#3fa653",
+    "accent2_bright": "#5cc470"
+  },
+  "fonts": {
+    "display": {
+      "family": "Gabarito",
+      "weights": [
+        700,
+        800,
+        900
+      ]
+    },
+    "text": {
+      "family": "Onest",
+      "weights": [
+        500,
+        600,
+        700
+      ]
+    }
+  },
+  "mark_from_site": true,
+  "voice": "auto",
+  "music": {
+    "mood": "upbeat",
+    "track": "auto"
+  },
+  "sfx": true,
+  "formats": [
+    "promo",
+    "social"
+  ],
+  "scenes": [
+    {
+      "kind": "hero",
+      "image": "hero.jpg",
+      "kb": {
+        "from": 1.06,
+        "to": 1.2,
+        "pan": -26
+      },
+      "badge": "10% off this season",
+      "lines": [
+        "Spotless windows.",
+        {
+          "text": "Gutters that flow.",
+          "underline": true
+        }
+      ],
+      "say": "Dirty windows and clogged gutters make the whole house look tired. Example Window and Gutter Cleaning fixes that.",
+      "focus_social": "78% 50%"
+    },
+    {
+      "kind": "photo",
+      "image": "window.jpg",
+      "kb": {
+        "from": 1.1,
+        "to": 1.24,
+        "pan": 24
+      },
+      "lines": [
+        "Two jobs,",
+        {
+          "text": "done to a shine.",
+          "tone": "soft"
+        }
+      ],
+      "chips": [
+        {
+          "label": "Windows, streak-free",
+          "tone": "accent"
+        },
+        {
+          "label": "Gutters, cleared",
+          "tone": "accent2"
+        }
+      ],
+      "sub": "Inside and out. Every speck of dirt.",
+      "say": "The owner is a local who gets every speck of dirt off your glass, streak-free, inside and out, and clears every leaf from your gutters so the water flows right.",
+      "focus": "50% 100%",
+      "focus_social": "50% 88%"
+    },
+    {
+      "kind": "quote",
+      "quote": "A short review, word for word, from the business's public profile.",
+      "by": "The reviewer as the profile names them · Hometown",
+      "say": "No upsells. Just clean windows, and gutters that work."
+    },
+    {
+      "kind": "photo",
+      "image": "curb1.jpg",
+      "kb": {
+        "from": 1.08,
+        "to": 1.2,
+        "pan": -20
+      },
+      "lines": [
+        "Kept spotless,",
+        {
+          "text": "on a schedule.",
+          "tone": "accent2"
+        }
+      ],
+      "sub": "The owner reaches out when it's time, so your curb appeal never slips.",
+      "say": "Done on a schedule, so your home always looks its best.",
+      "focus_social": "55% 50%"
+    },
+    {
+      "kind": "close",
+      "image": "curb2.jpg",
+      "kb": {
+        "from": 1.08,
+        "to": 1.2,
+        "pan": 22
+      },
+      "name": "Example Window & Gutter",
+      "phone": "The phone number, as the business prints it",
+      "tag": "Free quote · Owner-operated",
+      "area": "Hometown · the county around it",
+      "say": "Call today for a free quote."
+    }
+  ]
+}

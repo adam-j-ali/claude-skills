@@ -60,14 +60,8 @@ Below that bar, a CMS is a cost we absorb and a support surface we inherit.
 
 ## 3. What to say when a prospect asks "can I edit it myself?"
 
-Do not get defensive and do not oversell. The honest answer is strong:
-
-> "You can, but most of my clients don't want to. Text or email me the change and it's live the
-> same day, and that's included in the monthly. If you're going to be posting regularly, I can add
-> a proper editor login and we'll price that in. For a phone number or a price change, me doing it
-> in ten minutes beats you learning a dashboard."
-
-That answers the question, defends the retainer, and leaves the upsell open.
+The answer lives in `/site-prospector` `references/phone-script.md`, "OBJECTION TABLE". It answers
+the question, defends the retainer and leaves the editor upsell (section 4) open.
 
 ---
 

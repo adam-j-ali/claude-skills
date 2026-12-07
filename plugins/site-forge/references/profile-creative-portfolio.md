@@ -5,7 +5,7 @@ site is a gallery, not a shopfront.
 
 Read `design-profiles.md` first for the craft-floor / aesthetic-default split. Evidence
 below is measured, from the 2026-07-30 teardown of `marco-basini2.vercel.app` and
-`valerio-di-domenica.liquidagency.eu` (full data: `~/money/latent/research/PORTFOLIO-TEARDOWN.md`).
+`valerio-di-domenica.liquidagency.eu` (full data: `~/money/portfolio-demo/research/PORTFOLIO-TEARDOWN.md`).
 
 ---
 
@@ -25,7 +25,7 @@ That inverts almost everything the default profile optimises for.
 | Default | Becomes | Why |
 |---|---|---|
 | Display type capped ~92px | **`clamp(64px, 12vw, 190px)`** | Marco runs `14vw` = **201.6px**; Valerio `8.89vw` = **128px**. This is the single most transferable move and the biggest reason a portfolio reads as designed. |
-| Serif display very discouraged | **Permitted, and often correct.** Not Fraunces, not Instrument Serif, not Cormorant Garamond (the reference already uses it). | taste-skill's own exception list names editorial and publication work. A Didone at 190px is the genre. Use one with a real `opsz` axis. |
+| Serif display very discouraged | **Permitted, and often correct.** Not Fraunces, not Instrument Serif. Cormorant Garamond is allowed at 600 with its small sizes bumped (the portfolio build shipped it as its display face, Jul 31; "Cormorant Garamond needs 600" below), but not when the client's own reference site already uses it, which was this row's original reason (Jul 30). | taste-skill's own exception list names editorial and publication work. A Didone at 190px is the genre. Use one with a real `opsz` axis. |
 | Hero scrim 40-60% | **8-16%, but ONLY if the frame is art-directed** | Marco's overlay is `rgba(0,0,0,.12)` and his h1 still measures **12.18:1 median**, because the photograph is baked black-and-white in the file (mean saturation 0.000). The image does the contrast work. **Un-art-directed stock still needs the heavy scrim** — this bend is conditional, and measuring it is not optional. |
 | Tracking limits | **`-0.05 to -0.07em` on display, `+0.30 to +0.36em` on small caps labels** | The contrast between the two is what makes the page feel typeset rather than styled. |
 | Leading floor | **0.84-0.96 on display type only** | Body copy leading is unchanged. |
@@ -55,7 +55,8 @@ Their impact comes entirely from type scale and art direction.
 - Hover-to-play micro clips on work cards.
 - Scroll-driven re-crop of a still (scale and position, composited transforms only).
 - Staggered reveals on a grid, once, on entry.
-- Page transitions, if they are fast and never delay content.
+- Page transitions, if they are fast and never delay content, and never a fade keyed on the
+  path that remounts shared chrome (`load-transitions.md` rule 4).
 
 **Still banned, unchanged:** decorative pulse, glow, shimmer, breathing gradients,
 accent-tinted shadows, custom cursors.
@@ -125,7 +126,7 @@ structured data · shipping no social card · a 2.87s FCP on a site with no anim
 
 ---
 
-# Learned building LATENT (2026-07-30/31)
+# Learned building the portfolio build (2026-07-30/31)
 
 ## Picking a hero: optimise for AIR, not for drama
 

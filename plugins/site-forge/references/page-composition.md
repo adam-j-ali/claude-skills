@@ -76,7 +76,9 @@ it is not the same curve every time.
 
 ### 4. Photo-background headers on EVERY page
 Not just the homepage. Every inner page gets a reduced-height version of the same
-device: photo, directional dark gradient, breadcrumb, serif h1, two CTAs, wave.
+device: photo, directional dark gradient, breadcrumb, the site's display h1 (a serif only where
+the profile and brief allow one: taste-skill discourages a serif display on `local-service`,
+`design-stack.md`), two CTAs, wave.
 This is most of what makes a multipage set feel like one designed site rather
 than a homepage plus a pile of documents.
 
@@ -155,6 +157,15 @@ Run alongside the quality checklist:
 
 ---
 
+## Read `world-kit.md` before choosing devices (added 2026-09-23)
+
+The staples below say WHAT a page needs. `world-kit.md` says what each one should LOOK like:
+drawn as a real object from the client's own world (the seafood build: trap tags, rope and buoys, a claw
+tray drawn to weight, a text-message bubble), visual-heavy, with the owner's own words built into
+the sections as quotes. `motion-vocabulary.md` is the motion system that made it feel connected,
+and `signature-pieces.md` has the worked recipes. They are a method, not a kit: derive new
+objects for every client.
+
 ## Mandatory interactive staples (every build, no exceptions)
 
 Added 2026-07-29 after Adam listed what was missing. These are not optional
@@ -168,6 +179,7 @@ flourishes; a build without them reads as unfinished.
 | **Service-area map** | interactive SVG, hoverable/focusable/clickable pins, live info panel, coverage radius |
 | **Themed form controls** | custom-styled `select` (native arrow removed, SVG chevron) and a **label-as-button file control** showing the chosen filename |
 | **Multipage** | hubs + nested children, full SEO and local SEO on every page |
+| **Preloader** | HOME ONLY: brand mark, wordmark, progress bar, spinner, then the panel translates Y -101% off the hero. `html:has(.pre){overflow:hidden}` for the scroll lock, `<noscript>` for the JS-off case, a `setTimeout` armed FIRST for the JS-broken case. Never a 0s-duration CSS animation as a failsafe: it applies its end state immediately and the panel never paints. |
 
 One rail engine drives both the carousel and the marquee: clone the track once,
 wrap at `scrollWidth/2`, and cancel a click when the pointer moved more than
@@ -184,6 +196,47 @@ everything else.
 
 ---
 
+## Divider doctrine (rewritten 2026-08-01 after Adam flagged 13 of them)
+
+A build shipped nineteen dividers and Adam called thirteen "broken". He was right
+every time, and it was three faults, not thirteen.
+
+**1. A shape needs contrast or it is noise.** Half of them sat on paper-to-tint
+seams where the two colours differ by about 4%. The shape is there, it is correct,
+and it renders as a faint smudge that reads as a rendering fault. **Only put a
+shape divider on a seam that actually has contrast** (light to dark). Light-to-light
+joins get nothing. A divider you cannot see is worse than no divider.
+
+**2. Shallow slopes read as splinters.** `polygon(0,74 1440,6 1440,80 0,80)` is a
+2.7 degree slope. At 76px tall over 1440px wide it is a long thin wedge that looks
+like a clipping artifact. Give the shape real amplitude:
+
+```python
+"wave":   'M0,80 L0,30 C220,74 430,2 720,26 C1000,49 1230,74 1440,34 L1440,80 Z'
+"slant":  '0,80 1440,4 1440,80'          # full height, decisive
+"step":   'M0,80 L0,46 L470,46 L470,18 L960,18 L960,54 L1440,54 L1440,80 Z'
+"arc":    'M0,80 L0,48 Q720,-12 1440,48 L1440,80 Z'
+```
+
+Three clean levels for the step, not five random ones: five reads as a barcode.
+
+**3. The fill must match the band on the OTHER side, and there must be exactly
+one per seam.** Inserting a new band between two existing ones silently broke
+both: the band above kept painting ink into a seam whose next band was now light,
+and the new band's own top divider stacked on the old one's bottom divider, so one
+seam carried two shapes. Audit it, do not eyeball it:
+
+```python
+tone = lambda c: INK if ('dark' in c or 'phero' in c) else (TINT if 'tint' in c else PAPER)
+# for each dv: side 't' compares against block[i-1], side 'b' against block[i+1]
+# flag when fill != neighbour tone, OR when neither side is dark (no contrast)
+# separately: flag any seam where block[i] has dv-b AND block[i+1] has dv-t
+```
+
+**A shape authored to fill downward is wrong at the top of a band.** One path set
+plus `.dv-t svg{transform:scaleY(-1)}` handles both ends and mirrors the curve for
+free, which is one less shape to draw.
+
 ## Dividers belong BETWEEN sections, not just under the hero
 
 One wave under the hero and flat joins everywhere else is the giveaway. Vary the
@@ -198,6 +251,12 @@ Give each project its own curve values. Reusing the exact same path across
 clients is how a template starts to show.
 
 ---
+
+## Copy: use contractions
+
+Writing voice: `~/.claude/CLAUDE.md`, "Writing voice"; the bulk-pass traps (`have` only as an
+auxiliary, quotations left verbatim) are in `~/.claude/reference/writing-and-research.md`, "Voice",
+and the clause-final and capitalised forms in `field-lessons.md` #181, #233 and #264.
 
 ## Copy: let it sell itself
 
@@ -321,7 +380,7 @@ Invert the dependency so new bands opt in automatically:
   every JS fix appeared to fail. Scope immutable to images only and version the
   script (`app.js?v=<hash>`).
 - **A `frame-src`-less CSP silently blocks any map embed.** If a map is required,
-  add `frame-src https://www.google.com https://example-business.com` and verify on
+  add `frame-src https://www.google.com https://maps.google.com` and verify on
   the live response header, not in the source file.
 - **Map embeds centre on the SERVICE AREA, never the owner's address.** A
   service-area business run from home must not have its street pinned.
@@ -407,6 +466,33 @@ could be dropped onto another page unchanged, it is filler.
   path renders as nothing and screenshots of a hidden automation tab will not tell you.
 - **Pair every diagram with a plain-words legend.** The colours mean nothing on their own.
 
+**A REAL MAP EMBED IS MANDATORY ON ANY SERVICE-AREA PAGE.** Added 2026-08-04 after a build
+shipped a bespoke distance-ring map and no Google embed. Adam: *"service area doesnt have
+google map, idgi it always needs it"*. Both belong on the page. The custom SVG answers "how
+far are you from me"; the embed answers "where is that, and is my street in it". One does
+not substitute for the other, and the embed is the one people look for first.
+
+Gated in `audit-seo.py` (HIGH). Requirements:
+- keyless `?q=<Place>,+<State>&output=embed&z=8`, no API key, no billing
+- the iframe is **out of flow**, `scrolling="no"`, and carries a `title`
+- CSP needs `frame-src https://www.google.com https://maps.google.com` or it is blank
+
+```css
+.embed{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:var(--r)}
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+```
+
+**Assert diagram geometry in the generator, do not eyeball it and do not rely on a text
+collision check.** A label audit that compares text against text is blind to a shape that
+overflows its own container: a queen mattress laid flat at 80x60 on a 78in trailer bed hung
+off the drawing and over the caption while every text check passed. Assert each placed shape
+is inside its container and that no two overlap, at build time.
+
+**Organic shapes need their real construction.** A saw palmetto drawn as a single path with
+relative line commands renders as a downward arrow. A conifer whose tiers are widest at the
+top reads as stacked arrowheads. Draw fronds as separate strokes fanning from a crown, and
+widen tiers toward the ground. Then render it and look at it.
+
 **Third-party map embeds:** the keyless Google embed (`?q=...&output=embed`) geocodes and
 outlines exactly ONE place.
 
@@ -427,10 +513,15 @@ actually serve rather than just the base.
 
 A hand-drawn county outline reads as exactly what it is. Pull the real geometry:
 
-```python
-# US Census cartographic boundary file, keyed by 5-digit FIPS. Land-clipped.
-curl -s -o counties.json https://example-business.com/plotly/datasets/master/geojson-counties-fips.json
-# ST: an inland rural county 12055, the exurban county 12101, the coastal county 12103, the core metro county 12057, the rural county 12053
+```bash
+# Updated 2026-09-23: use the 1:500k national cartographic file, not the plotly GeoJSON.
+# The plotly set is the 20m file (the rural county, ST: 32 points, a blocky coast).
+python3 ~/.claude/skills/site-forge/scripts/census-map.py \
+  --main 39049,39041,39045,39089 --near 39159,39097 \
+  --bbox=-83.55,39.70,-82.45,40.45 --towns towns.json --market 39.9612,-82.9988 --out map.json
+# downloads + caches cb_2023_us_county_500k.zip, reads it with pyshp, projects with cos(lat),
+# simplifies (closed-ring safe) and emits {w, h, counties[{id,name,main,d}], towns[], market}
+# ST FIPS: an inland rural county 39117, the exurban county 39041, the coastal county 39045, the core metro county 39089, the rural county 39049
 ```
 
 **Verify the polygon before you draw it.** Shoelace the ring, convert to sq mi, and compare
@@ -452,13 +543,13 @@ published surface acres, and the highway following the towns it actually connect
 
 **Label rules, learned the hard way over three rounds:**
 - Set each label's side (`L`/`R`/`C`) and vertical offset **explicitly**. An automatic
-  "label goes right if x < 62% of width" rule collided *a nearby town* with *an inland town*
-  and *Sun 'n Lake* with *a nearby town*.
+  "label goes right if x < 62% of width" rule collided two near-identically-named lakes,
+  and a lake with the town beside it.
 - **Measure ALL text pairs, not just the town labels.** The second round still shipped a
-  *Lake Jackson* / *a nearby town* overlap because the check only compared `.mpin text` against
+  lake / town label overlap because the check only compared `.mpin text` against
   each other and ignored the lake and road labels.
 - **Do not label every minor feature.** Naming three lakes caused two of the collisions;
-  naming only Istokpoga fixed them and reads cleaner. Small lakes are obviously water
+  naming only the big lake fixed them and reads cleaner. Small lakes are obviously water
   without a name on them.
 - Keep the road label in open land, not on the boundary stroke.
 - Give labels `paint-order:stroke` with a background-coloured stroke so they stay legible
@@ -473,7 +564,7 @@ for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const a=t[i],b=t[j];
 ```
 
 **A `frame-src`-less CSP silently blocks any map embed.** Add
-`frame-src https://www.google.com https://example-business.com` and verify on the live response
+`frame-src https://www.google.com https://maps.google.com` and verify on the live response
 header, not in the source file.
 
 ---
@@ -490,8 +581,11 @@ service area, build a **Google My Map** and embed that instead: free, no API key
    TIGER is the *legal* boundary and coastal counties legally own their territorial water, so
    the polygons run out into the Gulf and the bays and the map looks broken. Cartographic
    boundary files are clipped to the shoreline.
-   Land-clipped source that works: `https://example-business.com/plotly/datasets/master/geojson-counties-fips.json`
-   (keyed by 5-digit FIPS, e.g. ST the exurban county `12101`, the coastal county `12103`, the core metro county `12057`, the rural county `12053`).
+   Use the national 1:500k cartographic file, `cb_2023_us_county_500k.zip` (the download
+   `scripts/census-map.py` caches, above). The plotly GeoJSON this step used to name
+   (`geojson-counties-fips.json`, keyed by 5-digit FIPS, e.g. ST the exurban county `39041`, the coastal county `39045`,
+   the core metro county `39089`, the rural county `39049`) is the Census 20m set, retired on 2026-09-23 for being
+   too coarse (field lesson #339).
 2. **Verify before importing: compare polygon area to published land area.** This catches the
    water bug in seconds where eyeballing a coastline does not. the coastal county measured **866 sq mi**
    on TIGER against **274 sq mi** of real land; the cartographic file came in at 334.
@@ -508,3 +602,83 @@ service area, build a **Google My Map** and embed that instead: free, no API key
 
 Caveat to tell the client: the free embed shows a header with the map title and the **Google
 account display name** of whoever made it, plus "made with Google My Maps". Not removable.
+
+---
+
+## When the free geometry is too coarse, change the VISUAL, not the tolerance
+
+**Corrected 2026-09-23.** The "500k did not download" finding below was the STATE-level URL
+form. The national file `https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip`
+downloads first time and gives a true coastline; `scripts/census-map.py` wraps it (field lesson
+#339). Reach for the distance-ring map below when it is the better answer to the question, not
+because the geometry is unavailable.
+
+The record of what was believed before that correction: the Census 20m county set (via the
+plotly dataset) was then thought to be the only free polygon source that reliably downloads,
+and for a **small-area** map it is not good enough:
+the exurban county comes back with **27 points**, the core metro county with 68, and the shared border
+between them is simplified differently on each side so it opens a visible gap.
+Adam's read was "is this map correct? i think maybe no", and he was right. The
+higher-resolution Census cartographic files (`cb_YYYY_12_county_500k.zip`) did not
+download; the request returned an error page.
+
+That set is fine for a multi-county service area rendered small. It is not fine
+when the map IS the visual.
+
+**When you cannot get geometry you trust, answer the question a different way.**
+For a shop customers drive TO, the question is not "what shape is the county", it
+is "how far am I, and which way". A distance map answers it with nothing but real
+coordinates:
+
+- the shop at the centre
+- concentric rings at real miles, labelled on a diagonal no pin occupies
+- every town plotted at its true bearing and distance
+- a compass
+
+```python
+def xy(lat, lng):                       # cos(lat) or it stretches east to west
+    dx = (lng - LNG) * math.cos(math.radians((lat + LAT) / 2)) * 69.172
+    dy = (lat - LAT) * 69.172
+    return CX + dx * PX, CY - dy * PX
+```
+
+Set each label's side explicitly, and measure ALL pairs with `getBBox` including
+the ring labels: the first pass put ring labels on the vertical and "5 mi"
+collided with a town four miles due north.
+
+**And put something in the info panel.** A panel of text next to a map reads as
+unfinished. Here it carries the shop bay photograph, which is honest, because it
+is a picture of the place every one of those towns is driving to.
+
+---
+
+## Maps: frame on the SUBJECT, and know what controls separation
+
+Added 2026-08-08. Framing a service-area map on the full county polygons gave
+**1220x1283, mostly empty** — the county ran far beyond the work area. Reframing
+on the **towns plus a margin** (counties still drawn, clipped by the viewBox)
+gave **748x639 and bigger dots at the same time**.
+
+**Rendered marker separation depends only on the map's rendered WIDTH, never on
+the viewBox size.** Separation in viewBox units scales with H and the render
+scale divides by the same H; they cancel exactly. Enlarging the viewBox to fit
+bigger pins is wasted work. Only a wider render or a tighter frame moves it.
+
+**Collision checking must cover every pair of marker TYPES**, not just
+text-vs-text: text-vs-pin, text-vs-path, text-vs-viewBox-edge. Asserting
+label-vs-label and pin-vs-pin while never comparing the two shipped names printed
+straight across dots. An area label is solved for the clearance of its own
+**rectangle**, not a point — a point 17px from a pin still drives an 85px label
+through it. If nothing fits, drop the label and let the legend carry it.
+
+**When markers are genuinely close** (four towns inside three miles), displace the
+label and draw a leader in the marker's own colour. Solve the offsets with a
+search scoring every constraint at once; hand-tuning takes rounds and misses pairs.
+
+## Dividers: only on a seam with contrast
+
+Fifteen shipped on one build before this was gated. White and tint differ by ~4%,
+so a wave or step there is a faint smudge that reads as a clipping artifact.
+**Light-to-light joins get nothing.** Do not rely on remembering at each call
+site: strip them centrally at build time from each band's own tone, then assert
+none survive.

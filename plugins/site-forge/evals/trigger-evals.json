@@ -19,5 +19,6 @@
   {"query": "what's a good color palette and font pairing for a fintech brand?", "should_trigger": false},
   {"query": "add a dark mode toggle to my existing portfolio site", "should_trigger": false},
   {"query": "make me a powerpoint pitch deck for investors", "should_trigger": false},
-  {"query": "render a 3d product turntable animation in blender", "should_trigger": false}
+  {"query": "render a 3d product turntable animation in blender", "should_trigger": false},
+  {"query": "draw a flowchart of our onboarding steps for the help page, clean and readable on a phone", "should_trigger": false}
 ]

@@ -25,12 +25,13 @@ interact, which taste-skill setting is deliberately overridden, and the conflict
 
 ## Type
 Pair a **distinctive display font** with a **clean body font** — both characterful,
-neither generic. Load via Google Fonts (or self-host). Derive the pairing from the
-brief's tone: a law firm ≠ a skate brand ≠ a bakery.
-
-```html
-<link href="https://example-business.com/css2?family=<Display>:wght@...&family=<Body>:wght@...&display=swap" rel="stylesheet" />
-```
+neither generic. **Self-host them** (a font CDN is a HIGH finding in `scripts/audit-fontload.py`,
+and self-hosting is what makes metric-matched fallbacks and `rel=preload` possible:
+`performance.md`, "Font loading"; `~/money/_tools/selfhost-fonts.py`). Derive the pairing from
+the brief's tone: a law firm ≠ a skate brand ≠ a bakery.
+**Read a free font's licence before self-hosting it (Oct 19 2026).** Fontshare's ITF Free Font License allows
+self-hosting for your own site but forbids subsetting and format conversion and handing the files to anyone else's
+site, which is what a client build does. Prefer SIL OFL faces (Google Fonts) for client work; they allow all three.
 
 ## Theme as CSS variables
 Define the whole palette + type + motion once in `:root`, reference everywhere —
@@ -40,28 +41,33 @@ this is what makes a site feel cohesive and makes restyling trivial. Structure
 ```css
 :root{
   /* ink / surface / lines — derive 3-5 neutrals from the brand */
-  --ink:#0f1e28; --ink-soft:#41606e; --surface:#fbf6ee; --line:#e2d4bf;
-  /* one dominant accent + a deep + a soft variant (dominant color > timid palette) */
-  --accent:#c75d36; --accent-deep:#a8492a; --accent-soft:#e8a578;
+  --ink:#14202b; --ink-soft:#4a5866; --surface:#eef1f4; --line:#cdd4dc;
+  /* one dominant accent + a deep (text-safe on the light surface) + a soft variant */
+  --accent:#e3b505; --accent-deep:#7a6000; --accent-soft:#f6e3a1;
   /* type + motion */
-  --serif:"<Display>",Georgia,serif; --sans:"<Body>",system-ui,sans-serif;
+  --display:"<Display>","<Display> Fallback",sans-serif; --sans:"<Body>","<Body> Fallback",sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
-  --shadow:0 30px 70px -34px rgba(15,30,40,.6);
+  --shadow:0 30px 70px -34px rgba(0,0,0,.45);       /* neutral: a tinted shadow is the banned glow */
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:var(--sans);color:var(--ink);background:var(--surface);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;letter-spacing:-.025em}
+body{font-family:var(--sans);color:var(--ink);background:var(--surface);-webkit-font-smoothing:antialiased;
+  overflow-x:clip;overflow-y:visible}   /* a net only; `overflow-x:hidden` breaks position:sticky on iOS (field lesson #101) */
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;letter-spacing:-.02em;
+  padding-bottom:.1em}   /* tight display leading needs a descender reserve (field lesson #91) */
 img{display:block;max-width:100%;height:auto}
 .wrap{max-width:1280px;margin:0 auto;padding:0 32px}     /* tighten on mobile */
 ```
-> The values above are ONE example (a warm Gulf-coast palette w/ Fraunces +
-> Hanken Grotesk). For a new brief, replace every value — pick fresh neutrals, a
-> fresh accent, a fresh type pairing, a fresh mood. Keep the *structure*.
+> The values above are ONE example (cool concrete and slate with a signal-yellow accent, for
+> an industrial trade, grotesk-led). For a new brief, replace every value: pick fresh
+> neutrals, a fresh accent, a fresh type pairing, a fresh mood. Keep the *structure*. (This
+> example used to be a cream `#fbf6ee` surface, a terracotta `#c75d36` accent and Fraunces: the
+> exact look this file lists below as an AI tell, so it was replaced on Oct 13 2026.)
 
 ## Motion
-One well-orchestrated page-load (staggered reveals) lands harder than scattered
-micro-interactions. Add scroll-triggered reveals and a few surprising hover
-states. Always gate motion behind `prefers-reduced-motion` (see
+One well-orchestrated entrance lands harder than scattered micro-interactions, and
+nothing above the fold animates in on a plain load (`load-transitions.md` rule 5); a
+fade-up on every section is the generic default (`motion-vocabulary.md` has the inventory
+of moments that earned their place). Add a few surprising hover states. Always gate motion behind `prefers-reduced-motion` (see
 `stack-and-wiring.md`). Hover/transition discipline: transition specific
 properties, not `all`; keep `will-change` only on elements that actually animate.
 
@@ -70,3 +76,34 @@ Generous, consistent gutters; lighter vertical rhythm than desktop; watch for
 sections whose inner padding overrides `.wrap` (a real bug — a CTA `inner` with
 `padding:Npx 0` had zero horizontal padding on phones, jamming text to the edge).
 See `quality-checklist.md`.
+
+---
+
+## Recognising an AI-built site (added 2026-08-08, from two competitor teardowns)
+
+Useful in both directions: it tells you what a prospect's "new" site actually is, and it
+tells you which defaults our own builds must not land on.
+
+**The tells, all observed live on example-business.com** (a Vite/React build whose asset scheme and
+single monolithic bundle read as builder output rather than hand-authored):
+
+- **Instrument Serif** or **Fraunces** as the display face. Both are on the taste skill's
+  explicit banned-as-default list precisely because they are what a model reaches for.
+- Cream/warm-paper background (`#F4F1EA` family) with a terracotta or brass accent, on a
+  brief that has nothing to do with warmth or craft.
+- A single ~1MB JS bundle for a site that is entirely static content.
+- Tailwind utility soup in `class=` with Radix primitives underneath.
+- A hero of centred display type over a soft gradient, and three equal feature cards.
+- Decorative imagery shipped at whatever the generator emitted: **two 1.7MB JPEGs were 88%
+  of that site's total page weight**, used as small card thumbnails.
+
+**What this is worth commercially.** It is not a criticism to hand a prospect — plenty of
+AI-built sites are fine, and websmart's loads in 820ms. It is a *diagnostic*: a site with
+these tells was very likely built fast and never audited, which means the checkable defects
+(canonicals, OG tags, oversized assets) are probably all present. Check them, then
+**demonstrate** one rather than asserting a general "it's AI slop".
+
+**And the discipline it implies for us.** Every one of those tells is a default, not a
+choice. The rule already in force — read the brief, declare the design read, pick from the
+subject's own world — exists to keep our builds off exactly this list. If a build of ours
+would match three or more lines above, it was not designed, it was generated.

@@ -1,11 +1,12 @@
 # The design stack
 
 Three skills run on every UI build, in this order. This file is the single home for
-the detail. Adam's hard rules live in `~/.claude/CLAUDE.md` under
-"UI / Frontend Non-Negotiables"; this file never restates them, it only records how
-the three skills interact with them.
+the detail. Adam's hard rules live in `~/.claude/reference/ui-rules.md` (moved there from
+`~/.claude/CLAUDE.md`'s "UI work" on 2026-10-05; CLAUDE.md keeps a short version); this file
+never restates them, it only records how the three skills interact with them.
 
-Installed 2026-07-25. Impeccable v4.0.2 (plugin, user scope), taste-skill
+Installed 2026-07-25, updated 2026-09-23. Impeccable (plugin, user scope; 4.4.0 installed on
+Oct 13 2026, read the version from `~/.claude/plugins/cache/impeccable/impeccable/`), taste-skill
 `design-taste-frontend` v2 (experimental).
 
 ---
@@ -21,7 +22,14 @@ Its key instruction, worth keeping in mind: brainstorm and critique the plan *be
 writing code, and if any part of it reads like the generic default you would produce
 for any similar brief, revise that part and say what changed.
 
-**Invoke first, always.** Nothing below replaces it.
+**Invoke first, always**, as the `frontend-design:frontend-design` skill (the installed plugin,
+last updated Sep 2 2026). Nothing below replaces it. The copy that used to live in
+`references/frontend-design.md` was a stale June copy of an older version and was deleted on
+Oct 13 2026; with the plugin missing, say so in the plan and work from `aesthetics.md`. The
+Sep 2 version adds bans the old copy lacked: all-caps labels and a tracked-out eyebrow over
+every heading, accenting one word in a headline, fade-and-slide-up entrances on every section,
+tinted near-black, a monospace face for small data labels, and a "→" tacked on. Trap tags are
+the one declared exception (`design-profiles.md`).
 
 ---
 
@@ -130,7 +138,7 @@ A plugin, not a prompt. 39 markdown files plus a JavaScript detector, 2.9MB.
 finding is intentional, and prefer the narrowest config ignore over a file-wide one.
 
 The detector is mechanical, which cuts both ways. It cannot tell decoration from function.
-Worked example from the 2026-07-25 Halloran build: it correctly flagged `side-tab` on a 3px
+Worked example from the 2026-07-25 demo build: it correctly flagged `side-tab` on a 3px
 accent stripe decorating a success callout, which was a real tell and got removed. The same
 3px pattern on the vertical tablist next to it is a selected-state indicator doing real work,
 and to the detector those look identical. Somebody has to make that call.
@@ -138,7 +146,42 @@ and to the detector those look identical. Somebody has to make that call.
 Its own hook output states the ceiling honestly: "No deterministic design-quality issues
 found. That does not mean the design is good."
 
+### Impeccable 4.3.1 and later (updated 2026-09-23): the launcher, and what the detector cannot see
+
+- **One self-contained CLI replaced `scripts/detect.mjs` and `context.mjs`.** From the skill
+  folder (`~/.claude/plugins/cache/impeccable/impeccable/<ver>/skills/impeccable`, where `<ver>`
+  is whatever is installed: 4.4.0 on Oct 13 2026):
+  `scripts/impeccable context` (once per session), `scripts/impeccable detect <files|dir|url>`
+  (`--json`, `--viewport 390x844`, `--scope type,layout`, `--no-advisory`). No Node needed.
+  New playbooks: `generate.md`, `live-setup.md`. A plugin update needs a Claude Code restart
+  before the skill text in a session changes; the CLI works immediately by path.
+- **Scan the BUILT page, not the template.** A template whose `<style>` is a placeholder reads as
+  "flat type hierarchy, every role 16px". For a one-file build, strip the base64 media first
+  (a 530KB copy scans in seconds; the 7.6MB original is needless).
+- **Known false-positive classes on a static scan** (the seafood build, 37 findings, 2 real):
+  `low-contrast` scores text against the SECTION background, not a tag's or button's own fill;
+  `cramped-padding` cannot see padding on an inner `.wrap`; `flat-type-hierarchy` cannot resolve
+  `clamp()`; `clipped-overflow-container` flags deliberate `overflow-x:clip` guards;
+  `aphoristic-cadence` fires on verbatim customer reviews. Settle each by measuring the render.
+- **The real ones it caught:** `side-tab` on two 4 to 5px coral left borders (redesigned as trap
+  tags), a dotted "ice" texture read as `codex-grid-background` (removed), `gray-on-color` for
+  neutral grey text on the teal band (tint secondary text toward the band's hue), and
+  `all-caps-body` on long uppercase source lines (sentence case).
+
 ---
+
+### Impeccable's CLI reads its ignores from the current directory (2026-10-05)
+
+`hooks ignore-value <rule> "*" --file <path> --reason "..."` writes `.impeccable/config.json` in the
+directory you ran it from (on the agency site, `~/money`). `scripts/impeccable detect` run from a SUBdirectory
+doesn't see that file and reports every suppressed finding again, which looks like the ignores
+failed. Run `detect` from the same folder. The findings this classed as false positives on a site
+built from drawn interfaces: `cramped-padding` on full-bleed bands and screenshot frames,
+`nested-cards` on notifications inside a phone screen, `clipped-overflow-container` on a lock
+screen, `flat-type-hierarchy` from small footer h2 column heads. The real ones it caught:
+`side-tab` (a coloured stripe on one side of a card, including a TOP stripe and an inset
+box-shadow stripe), `aphoristic-cadence` (six "X. No Y." lines), `layout-transition` (animating
+`width`), a 4.4:1 placeholder. `field-lessons.md` 390.
 
 ## Conflict table
 
@@ -165,13 +208,14 @@ bends on any profile. Everything in this table is an aesthetic default unless ma
 | Custom cursor | banned | taste-skill 9.A bans it | Agree. |
 | Stack | static single-file demos | taste-skill mandates React, Next, Tailwind v4 | **Adam wins.** Skip taste-skill section 3 on static builds. |
 | Carousels | seamless-infinite, native scroll, cloned sets | neither has a rule | Adam's rule stands. See `components.md`. |
-| Serif display | no rule | taste-skill: very discouraged as default, Fraunces and Instrument Serif banned by name | Follow taste-skill. |
+
+(Serif display is in the profile table above.)
 
 ---
 
 ## The honest read
 
-Neither skill generates ideas. On the Halloran build the subject, thesis, signature device,
+Neither skill generates ideas. On that demo build the subject, thesis, signature device,
 and palette all came from the brief and Adam's rules. What the skills did was block four
 specific shortcuts and catch two real defects (an empty-src `<img>`, the accent side-stripe).
 
@@ -191,8 +235,10 @@ Transferable moves:
 - **Red italic emphasis inside a black serif headline** — same family, same size, just italic +
   accent. Used on nearly every heading. This is exactly the emphasis rule our doctrine already
   mandates (italic of the SAME font, never a second family injected mid-headline).
-- **`// EYEBROW` in accent mono, uppercase, +0.2em tracking** above every section. Cheap, consistent,
-  signals "technical" without saying it.
+- ~~`// EYEBROW` in accent mono, uppercase, +0.2em tracking, above every section~~: **don't take
+  this one.** It breaks three of our own rules: an eyebrow on every section (taste-skill's max is 1
+  per 3), uppercase tracking past .12em (`ui-rules.md`), and the frontend-design plugin's all-caps
+  label ban.
 - **Tracking contrast as the core device**: display gets NEGATIVE tracking (−0.02 to −0.04em) and
   tight leading (0.95-1.05); mono labels get POSITIVE tracking (+0.1 to +0.2em). That contrast is
   what makes the page feel designed.
@@ -230,6 +276,7 @@ It does handle `prefers-reduced-motion`. **It does not look bad — it looks lik
 is the point: the ban is a deliberate taste call, not a craft standard, and this is what the other
 side of it looks like when executed well.
 
-**Take from it instead:** inline example-business.com booking above the fold; numbered section eyebrows
-(`[ 01 ] — Lavori selezionati`); mono eyebrow preceded by a small coloured status dot; and the
-IT/EN pill toggle pattern (our version: EN/ES).
+**Take from it instead:** inline cal.com booking above the fold, and the IT/EN pill toggle pattern
+(our version: EN/ES). Not its numbered section eyebrows (`[ 01 ] Lavori selezionati`) or its mono
+eyebrow behind a status dot: `01 / 02 / 03` numbering and eyebrows on every section are on
+taste-skill's ban list, and the plugin bans all-caps labels and monospace data labels.

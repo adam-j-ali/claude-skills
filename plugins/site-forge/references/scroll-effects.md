@@ -6,10 +6,12 @@ the [Performance rules](#perf) before adding more than one.
 
 ## Contents
 - [Canvas image-sequence scrubber (Apple-style)](#scrub)
-- [Before / after clip-path wipe](#beforeafter)
-- [Scroll UI — progress bar + back-to-top ring](#scrollui)
+- [Transformation hero: one real photo becomes a scrubbed before-to-after](#transform)
+- [Before / after clip-path wipe](#before--after-clip-path-wipe)
+- [Scroll UI — progress bar + back-to-top ring](#scroll-ui--progress-bar--back-to-top-ring)
 - [Scroll-driven fill on a TALL section](#tall-fill)
 - [Performance rules — read before stacking effects](#perf)
+- [Step-driven stories: measure on scroll, never a 1px IntersectionObserver band](#step-stories)
 
 <a id="scrub"></a>
 ## Canvas image-sequence scrubber
@@ -98,6 +100,120 @@ The `.scrub` section is tall (e.g. `height:300vh`) with a `position:sticky`
 canvas inside, so scroll distance maps to frames. If you have no video, this same
 sticky-canvas slot can hold a single image with a Ken-Burns transform instead
 (the `auto`-mode fallback).
+
+<a id="transform"></a>
+## Transformation hero: one real photo becomes a scrubbed before-to-after (2026-10-05)
+
+The scrubber above plays frames; the hard part is MAKING frames that read as one continuous shot of a
+real place changing (bare yard to finished pool, gutted room to staged, cluttered garage to empty).
+Black Line Ops' `scroll-scrub-hero` (github.com/Black-Line-Ops/scroll-scrub-hero, MIT, v1.3.1, read
+Oct 5 2026) solves it with a **keyframe chain**: a chat model writes a storyboard of 4 to 8 states,
+an image model edits each state FROM THE ORIGINAL PHOTO and the previous state (both inputs: original
+only loses continuity, previous only drifts), a person approves a contact sheet, then a first/last-
+frame video model fills the motion between each pair, and the clips are cut to numbered frames.
+One long generated video drifts; independent frames strobe; the chain is the middle path.
+
+**It is not free as shipped.** It runs only through kie.ai (a paid reseller): Kling 3.0 at $0.07/s
+std, $0.09/s pro, about **$2.55 for a 6-state pro hero** (their cost table, quoting kie.ai's own
+pages). Kling's own free tier is a NO in `free-media-library.md`. The free route (Flow TESTED Oct 5, below):
+- keyframes: Gemini image editing from the client's photo (Google doesn't claim the output);
+- in-betweens: Google Flow "Frames to Video" (first and last frame, Veo 3.1). **Confirmed by Adam
+  from his own use (Oct 5 2026): 50 free credits a day, Veo 3.1 Fast 20 a clip** (so two Fast clips
+  a day; third-party sites put Veo 3.1 Lite at 10, so four tweens a day, quality untested). Also
+  worth an experiment: Wan 2.1 FLF2V (Apache-2.0 per its model card) on a free Hugging Face Space,
+  quality unknown; its card says Chinese prompts work best;
+- frames: ours. This Mac's ffmpeg 4.3.2 has NO libwebp encoder (their `build-frames.mjs` refuses
+  without it), so extract PNGs with ffmpeg and write WebP with Pillow.
+
+**Wan 2.2 first/last frame on a free Hugging Face Space, TESTED Oct 5 2026.** Weights Apache-2.0 (Wan2.1-FLF2V
+and Wan2.2-I2V model cards); Space `multimodalart/wan-2-2-first-last-frame` (Lightning LoRA, 8 steps),
+called with no account through its Gradio API by `scripts/wan-flf.py <start> <end> "<prompt>" <out.mp4>
+[seconds]`. **Free, not unlimited**: Hugging Face's own ZeroGPU doc gives 2 min of GPU a day with no
+account, 5 min with a free account, 40 min on PRO ($9/mo), resetting 24 h after first use. One 3 s
+clip took 48 s end to end, so roughly 2 clips a day anonymously and 6 with a free account. What it
+returns needs work before it's a hero: **832x560 at 16 fps**, both ends pop (frame 0 and the last are
+the sharp input photo; frame 0 to 1 measured 5.65 against a ~1.0 step), and the Space's encoder
+pulses every 12 frames. `scripts/make-loop.py <clip> <out.mp4>` fixes all of it locally: drops 2
+frames per end, smooths the pulse (atadenoise), splices a frame-exact loop (the last k frames fade
+into the first k), interpolates to exactly 2x fps over three copies and keeps the middle one, scales
+to 1920 wide and writes a poster. Measured: the loop jump went from 8.31 to 1.42 against a 0.26
+median step and a 0.83 max. Same image as first AND last frame gives a looping hero clip with
+gentle motion (roofers barely moved: ask for a slow camera push or a named motion).
+
+**First transformation hero, Oct 5 2026 (`~/money/video/scrub-pool/`, demo page in `demo/`).** Four Gemini
+stills (bare my state yard, dug, shell, finished pool) each made by editing the previous one in one chat,
+then three Wan clips through Adam's account (`~/.cache/huggingface/token`; ~45 s each, 3 s, 864x480 at
+16 fps), cut by `scripts/scrub-frames.py` into 145 WebP frames at 1280 wide, 13 MB. What it taught:
+- **Wan's 8-step Space POPS rather than builds** when two stills differ a lot: grass to dug hole in a
+  few frames, then it holds (the repo's "lens switch"). Clip 3 (deck in, water fills) was the most
+  gradual. Smaller changes per still are the fix: more stages, one change each.
+- **Gemini drifted the camera between stills 2 and 3** (house lower and larger), and Wan rendered that
+  as a camera jump mid-clip. Check every still against still 1 for framing before spending a clip.
+- **The Space reserves 180 s of quota per call** (actual use ~45 s), so a free account (300 s) passes
+  about 3 calls a day; with no account the 180 s check fails once anything is used.
+- 13 MB is a demo weight, not a site weight: ship ~960 wide and fewer frames on phones.
+- **Adam's verdict, 12:14 PM EDT: "that was terrible ... we'll be using flow."** Wan is OUT for
+  transformation heroes; Google Flow (Veo 3.1 Frames to Video) is the tool. `wan-flf.py` and
+  `make-loop.py` stay for subtle looping clips only.
+
+**The Flow route, TESTED Oct 5 2026 (12:15 to 1:05 PM EDT): ONE first/last-frame clip covers the
+whole build, and it works.** Same project folder, `flow/pool-v2.mp4`, demo rebuilt on it.
+- **Flow (flow.google.com) is now an agent chat**, not a Frames to Video form. Set the defaults first
+  under the composer's settings icon (video: 16:9, x1, model menu offers Omni 1.1 Flash, Veo 3.1 Lite,
+  Fast, Quality), keep "Confirm before generating: Always" so every spend shows its price, attach the
+  start still then the end still with the composer's attach button (asset picker, "Add to prompt", in
+  that order), and say which is FIRST and which is LAST in the prompt. It answered "costing 20
+  credits?" for one 8 s Veo 3.1 Fast clip; high demand queues it, about 1 to 2 min end to end.
+- **Uploading into Flow from automation:** it creates its file input only when Upload is clicked, so
+  hook `HTMLInputElement.prototype.click` to append the input to the page and label it, then `find` +
+  `file_upload`. (Recipe in the session transcript of Oct 5; it's ten lines.)
+- **Clip 1 failed on framing, not on Veo.** The end still (a separate Gemini image) was framed slightly
+  wider than the start still, and Veo bridged the two by a cross-dissolve at ~4 s with a ghosted house,
+  then sat on the finished pool for the last 3.5 s. Its shell was kidney-shaped and morphed to a
+  rectangle. **The fix: make the end still BY EDITING THE START STILL in Flow** (Nano Banana 2, prompt
+  "keep the exact same camera position, lens, framing and crop ... only change the middle of the
+  lawn"). House, fence and palm landed on the same pixels. It generated without asking for credits;
+  whether image edits cost anything wasn't confirmed.
+- **Pace it in the prompt by the second** ("seconds 0 to 2 an excavator digs a rectangular hole exactly
+  where the pool will be; 2 to 4 a rectangular concrete shell with the same shape as the final pool;
+  4 to 6 coping and deck; 6 to 8 it fills, the chairs appear"; plus "no camera movement, no zoom, no
+  cuts, no dissolves"). Clip 2 followed it: excavator, forms, shell, deck, water, chairs across all 8 s,
+  camera locked. Its one artefact: the excavator fades in and out as a ghost over ~4 frames each and
+  motion-blurs while it swings, which reads as time-lapse.
+- **The free download is 720p** (1280x720, 24 fps, 192 frames, ~3 MB, with an AAC track); 1080p and 4K
+  are behind Upgrade. Flow's own download menu (arrow at top of the open clip, then 720p) saved it
+  straight to ~/Downloads, and the extension kept working afterwards: a native menu click is not the
+  injected fetch + `<a download>` that bricked it on Sep 3.
+- Cut with `scrub-frames.py --raw` (Veo has no encoder pulse, and the denoise would ghost real motion):
+  192 frames at 1280 wide, 20.1 MB, 105 KB each. Too heavy for a live page: a phone set near 720 wide
+  and a lower WebP quality is the production step.
+- **Solve the caption scrim over every frame** (`scrim-solve.py` in the project: maps the caption box
+  through the canvas's cover-fit at 1440x900 and 390x844, blends in sRGB, 98th percentile of a 1.5 px
+  blur): the finished white deck needs **.524 black** under white body text. A full-width .55 band
+  dulled the money shot, so desktop got a corner ellipse (`radial-gradient(ellipse 933px 400px at 0
+  100%, rgba(0,0,0,.55) 75%, transparent)`, its solid core sized to the widest caption measured in
+  the page) and phones keep the band. Shorten the widest caption lines first; the scrim follows the text.
+- **Adam's verdict, 1:08 PM EDT: "MUCH better perfect."** This is the method for transformation heroes:
+  end still edited from the start still in Flow, one paced Veo 3.1 Fast clip, `--raw` frames, solved scrim.
+
+**Their engineering lessons, worth taking regardless:**
+- Derive the frame path from where the config script actually loaded (`new URL('.', script.src)`),
+  never a hard-coded `assets/...`: that resolves against the DOCUMENT and paints a blank canvas on
+  any page not at the site root, with no error.
+- Frames with alpha must `clearRect` before each `drawImage`; opaque frames must not (it costs a
+  clear per frame for nothing). Get it wrong and the subject drags a trail.
+- About 2vh of scroll per frame feels natural (250 frames wants a 500 to 600vh section).
+- A generated segment counts as done only when its file is on disk, and the frame builder re-checks
+  the storyboard's segment list itself and refuses a gap ("a guarantee enforced at one end only is
+  not enforced"). The last frame of clip N equals the first of clip N+1: drop it, or the scrub
+  holds.
+- Measure every join between clips (their `seams.mjs`) and re-make only the bad segment.
+
+**Using it on a real business (Adam's call, Oct 5 2026):** generated imagery is fine in demos and
+promos, because when selling there often are no client photos yet; whether it stays on the live site
+is the client's decision. The bar is that it looks great, every time. What still holds: never caption
+a generated "after" as a specific finished job of theirs (the copy describes the service), and when
+the client has real before/after photos, those go in the wipe below.
 
 <a id="beforeafter"></a>
 ## Before / after clip-path wipe
@@ -193,7 +309,6 @@ Note the `.track` class here is the back-to-top ring's faint circle — keep the
 canvas scrubber's frames track on a different name (`.frames-track`) so the two
 don't collide.
 
-<a id="perf"></a>
 <a id="tall-fill"></a>
 ## Scroll-driven fill on a TALL section, measured against the section not the viewport
 A "how it works" flow that fills in as you scroll is a staple. The trap: the
@@ -228,6 +343,7 @@ Always give it a `prefers-reduced-motion` branch that sets the fill to 100% and
 lights every step immediately, and a hard-finish safety net so a fill can never
 strand half-drawn.
 
+<a id="perf"></a>
 ## Performance rules (read before stacking effects)
 
 The fastest way to make a beautiful site feel cheap is to run every heavy effect
@@ -248,3 +364,13 @@ at once. Discipline:
   when visible AND something changed (a `dirty` flag), not every rAF.
 - Always provide the **reduced-motion static path** — it's both accessibility
   and your low-power fallback.
+
+<a id="step-stories"></a>
+## Step-driven stories: measure on scroll, never a 1px IntersectionObserver band (agency.example, Oct 7 2026)
+
+A "step crosses a line, the phone changes" story used an IntersectionObserver whose rootMargin made a 1px band at a
+line computed from `innerHeight`. Fine in Chrome; stuck on step one in iOS Chrome (WebKit), because when the
+observed viewport is even 2px shorter than `innerHeight` (toolbar showing) the band is negative and nothing ever
+intersects. The fix: on scroll (rAF-throttled) take `visualViewport.height`, compute the line from the sticky
+element's live `getBoundingClientRect().bottom`, and pick the last step whose top is above it. No band, no edge.
+Test it at phone width in an iframe (preview.py --qa), then on a real iPhone over the LAN preview before deploying.

@@ -1,7 +1,8 @@
 # Profile: `personal-agency`
 
-Adam's own brand and agency site. **Stub — Adam is building this behind the scenes as of
-2026-07-30. Fill it in from the real brief rather than guessing.**
+An agency's own site: the storefront an operator uses to sell websites, review requests and Google
+profile work to local businesses. This is the anonymized brief from one real build (filled in October
+2026). Copy its shape, then fill it from your own brief.
 
 Read `design-profiles.md` first for the craft-floor / aesthetic-default split.
 
@@ -9,55 +10,63 @@ Read `design-profiles.md` first for the craft-floor / aesthetic-default split.
 
 ## Who it serves
 
-Two audiences at once, which is the whole difficulty:
+**Local business owners first**: trades, restaurants, shops. They arrive after a cold call or a text,
+on a phone, deciding whether this person is real and what it costs. Peers and credibility-checkers are
+a distant second. The site doesn't hedge for them.
 
-1. **Prospects for the demo-site operation** — local trade owners who need to believe
-   this person builds serious websites and will answer the phone. They judge on proof
-   and plainness.
-2. **Peers, collaborators and anyone assessing credibility** — who judge on taste.
-
-A site that only does (1) reads like a template vendor. A site that only does (2) fails
-to convert the people who actually pay. The tension between those is the design problem,
-and it is why this cannot just inherit `creative-portfolio`.
+What they need answered, in order: what do you do (websites, Google profile, reviews), what does it
+cost (exact prices, on the page), is it real (live client sites they can open), what happens if I say
+yes (the steps, your part versus mine), and what's the catch (no contract, see it before paying, first
+month refunded).
 
 ---
 
-## What is already known
+## The brief, as decided
 
-- Live at `<client>.netlify.app`, 7 pages, built 2026-07-20. Treat the existing build as
-  prior art to interrogate, not as the spec.
-- Persona rules are **hard and non-negotiable**: everything public is `adam-j-ali` / "Adam J
-  Ali" / the account's GitHub noreply address. Real name and real gmail never
-  appear in public commit history or on the page. See `~/.claude/CLAUDE.md`.
-- The operation it sells is **organic** (GBP, local SEO, reviews). There is no ad spend
-  and no paid-media fluency to claim. Never bluff it.
-- Never give a prospect a lead-count number, in any form, on this site or anywhere.
-
----
-
-## Bends: to be determined
-
-Do not populate these from taste. Populate them from the brief when Adam gives it, and
-from a teardown of sites in the actual competitive set (independent web studios and
-solo operators, not photographers).
-
-Open questions to resolve with Adam before building:
-
-- Does this present as **a person** or **a studio**? It changes the whole voice, and the
-  current build hedges.
-- Does it show the demo fleet as **case studies with outcomes**, or as **a gallery**?
-  Case studies convert trades; a gallery reads better. Probably both, separated.
-- How much of the operation is disclosed? Pricing publicly, or on a call?
-- Does it carry the `creative-portfolio` type scale, or stay closer to the default? The
-  audience is split, so this is a genuine decision rather than an obvious one.
+- **A person, under a company name.** The brand is the company. The face is the operator's public
+  name, the same one on every public account.
+- **Three products, one bundle**: Website, Reviews, or both, monthly, or own the website outright.
+  Google profile optimization in every plan. Exact prices on the page, read from the one price list the
+  build reads. First month refunded on request. No setup fee, no contract, the site seen before the
+  first payment.
+- **Depth on par with the review-service competitors**, minus ads. Every feature they list has a line
+  on the Reviews page, plus the step-by-step of how it's done.
+- **Work shown**: paying clients labelled "Client", and a concept build labelled "Concept build, not a
+  client". Anything the operator would rather not show stays off.
+- **No testimonials until there are real ones.** A client's words go on only verbatim, after they agree.
+- **Copy voice**: "professional, clean, simple, minimal, friendly, natural". First person singular,
+  contractions, short. One term per idea across the site (negative reviews, first month guaranteed,
+  What's included). "Free, with no obligation" over casual phrasing.
 
 ---
+
+## Bends (declared)
+
+| Default | Becomes | Why |
+|---|---|---|
+| Click-to-call header, sticky call bar, `tel:` links | **No phone number anywhere** | The operator's call. Contact is the free-audit form and one email address |
+| Shaped dividers between bands | Flat seams, tone change only | "Clean, minimal, simple" |
+| Palette discipline | Depicted Google, iOS and Messages UI keep THEIR greys and blues | Things look like things; logged as a LOW one-off-colour finding |
+| Photo header on every page | Each inner page opens on a drawn object (phone, profile card, thread, receipt, report, business card) | The objects ARE the product |
 
 ## Holds
 
-Until the brief lands, **the default profile applies in full**, plus the craft floor.
-Nothing here is bent yet.
+No glow, no pulse, nothing loops, Phosphor icons only, neutral shadows, no em dashes, no exclamation
+marks (inside mock UI too), the craft floor, one public name everywhere, never a lead-count number,
+never a results guarantee, never a paid-media claim.
 
-The persona rules and the two hard client-facing rules (never bluff paid media, never
-give a lead-count number) hold on every profile and are not aesthetic defaults. They are
-closer to the truth floor.
+## The world kit used
+
+The owner's lock screen filling with a lead, a review and a reply; a Google search result and profile
+card (before/after); the review-request text, with the photo-and-sign option; the review and the
+owner's reply; the quote-request email; real client sites in browser and phone frames that scroll; the
+tick-box receipt; the audit report document; the business card; the day track drawn to scale; the sun
+on the horizon (mark, favicon, curtain, social cards). Recipes: `signature-pieces.md` 15 to 19.
+
+## Reference evidence
+
+Two review-service competitors were read before the build. One had no prices anywhere ("Book a Free
+Growth Call"), a lock-screen notification hero, icon tiles and checkmark lists, an emoji comparison
+table, and a review widget from a white-label reputation tool. The other showed phone mockups of the
+actual product flow and stated "no review gating, no incentives" outright. The build beat both on
+published prices, live linked work and the craft floor (Lighthouse a11y/BP/SEO 100 on all 10 pages).

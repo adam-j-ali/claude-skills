@@ -241,7 +241,14 @@ means inside a scroll frame.
 | lazy, warm second pass | 72% | 116 ms |
 | no lazy + decode warm-up, cold | **85%** | |
 
-Fix, for sites where scroll quality outranks initial bytes:
+**Superseded as the default (2026-08-05, and again 2026-09-23):** below-the-fold images are
+`loading="lazy"` now, with the decode warm-up below run at idle on desktop only, because eager
+images cost phones megabytes (the junk-removal client's homepage went from 1,326 KB to 539 KB, and its phone score
+from 82 to 97): `performance.md` section 3 and field lesson #373. The fix below is still right
+on a desktop-first page where scroll quality outranks initial bytes, and the warm-up is what
+keeps the first scroll smooth either way.
+
+The original fix, for sites where scroll quality outranks initial bytes:
 
 - drop `loading="lazy"`, add `fetchpriority="low"` to everything below the fold,
   so it queues after the critical path but starts immediately
@@ -290,7 +297,8 @@ strip it chasing frames; it is a craft floor item and it costs nothing.
 - [ ] `content-visibility` only where nothing reads `scrollHeight`.
 - [ ] Every per-frame DOM write guarded by a changed-value check.
 - [ ] Measured by isolation, three passes, first pass discarded.
-- [ ] No `loading="lazy"` on an image-heavy page; warm the decodes at idle instead.
+- [ ] Below-the-fold images lazy (`performance.md` section 3), never the hero, and the decodes
+      warmed at idle on desktop so the first scroll doesn't pay them.
 - [ ] Reads and writes separated into two passes in every per-frame loop.
 - [ ] Nothing reads `scrollWidth`/`scrollHeight`/`getBoundingClientRect` per frame that could be cached.
 - [ ] Compositor promotion A/B tested, not assumed.

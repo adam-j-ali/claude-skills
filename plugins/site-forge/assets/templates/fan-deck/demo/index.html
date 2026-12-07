@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fan deck demo</title>
+<link rel="stylesheet" href="../fan-deck.css">
+<style>
+  body { margin: 0; font: 18px/1.5 system-ui, sans-serif; background: #f3f5f8; color: #14202e; }
+  .pad { min-height: 80svh; display: grid; place-items: center; padding: 40px 20px; text-align: center; }
+  h2 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 16px; }
+  .fd-copy p { color: var(--fd-ink-2); }
+</style>
+</head>
+<body>
+<div class="pad"><p>Scroll down to the deck. Serve this folder (python3 -m http.server) rather than opening the file.</p></div>
+<section class="fd" id="deck" aria-labelledby="deck-h" data-fx-scope>
+  <div class="fd-stage">
+    <div class="fd-copy">
+      <h2 id="deck-h">A stack of pictures that fans out</h2>
+      <p>Scroll. The stack opens into a labeled spread, each card saying what it shows and where it came from. On a phone the cards sit in a two-column grid, and with reduced motion they start already fanned.</p>
+    </div>
+    <div class="fd-cards">
+      <figure class="fd-card" data-fx="x: 0.1 2, 0.4 -17.0; y: 0.1 1, 0.4 -18.0; r: 0.1 -4, 0.4 -2; s: 0.1 1.06, 0.4 1" data-fx-sm="o: 0 1"><img src="img/sample-1.webp" alt="Sample picture 1: a gradient with rings." loading="lazy"><figcaption data-fx="o: 0.34 0, 0.42 1" data-fx-sm="o: 0 1"><b>Sample picture 1</b>Generated for this demo</figcaption></figure>
+      <figure class="fd-card" data-fx="x: 0.14500000000000002 3, 0.445 0.0; y: 0.14500000000000002 0, 0.445 -18.0; r: 0.14500000000000002 3, 0.445 1.5; s: 0.14500000000000002 1, 0.445 1" data-fx-sm="o: 0 1"><img src="img/sample-2.webp" alt="Sample picture 2: a gradient with rings." loading="lazy"><figcaption data-fx="o: 0.385 0, 0.465 1" data-fx-sm="o: 0 1"><b>Sample picture 2</b>Generated for this demo</figcaption></figure>
+      <figure class="fd-card" data-fx="x: 0.19 4, 0.49 17.0; y: 0.19 1, 0.49 -18.0; r: 0.19 -2, 0.49 -1.5; s: 0.19 1, 0.49 1" data-fx-sm="o: 0 1"><img src="img/sample-3.webp" alt="Sample picture 3: a gradient with rings." loading="lazy"><figcaption data-fx="o: 0.43 0, 0.51 1" data-fx-sm="o: 0 1"><b>Sample picture 3</b>Generated for this demo</figcaption></figure>
+      <figure class="fd-card" data-fx="x: 0.23500000000000001 3, 0.535 -8.5; y: 0.23500000000000001 2, 0.535 18.0; r: 0.23500000000000001 5, 0.535 1.5; s: 0.23500000000000001 1, 0.535 1" data-fx-sm="o: 0 1"><img src="img/sample-4.webp" alt="Sample picture 4: a gradient with rings." loading="lazy"><figcaption data-fx="o: 0.475 0, 0.555 1" data-fx-sm="o: 0 1"><b>Sample picture 4</b>Generated for this demo</figcaption></figure>
+      <figure class="fd-card" data-fx="x: 0.28 2, 0.5800000000000001 8.5; y: 0.28 1, 0.5800000000000001 18.0; r: 0.28 -6, 0.5800000000000001 -1; s: 0.28 1, 0.5800000000000001 1" data-fx-sm="o: 0 1"><img src="img/sample-5.webp" alt="Sample picture 5: a gradient with rings." loading="lazy"><figcaption data-fx="o: 0.52 0, 0.6 1" data-fx-sm="o: 0 1"><b>Sample picture 5</b>Generated for this demo</figcaption></figure>
+    </div>
+  </div>
+</section>
+<div class="pad"><p>The page carries on after the deck lets go.</p></div>
+<script src="../fx-scroll.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* fan-deck.css: a stack of real pictures that fans out as the section scrolls (see README.md).
+   Set the custom properties on .fd (or the page's :root) to fit the site; everything else is layout. */
+.fd {
+  --fd-ground: #0c2238;          /* stage background */
+  --fd-ink: #eef3f8;             /* caption titles */
+  --fd-ink-2: #b6c6d8;           /* caption sources: keep 4.5:1 on the ground */
+  --fd-card: clamp(170px, 15.5vw, 236px);   /* card width on a desk */
+  --fd-anchor-x: 68%;            /* where the stack sits before it fans */
+  --fd-anchor-y: calc(50% + 36px);
+  --fd-header: 72px;             /* a fixed site header's height, kept clear */
+  --fd-radius: 10px;
+  --fd-shadow: 0 24px 50px rgba(0, 0, 0, .45);
+  position: relative; height: 240svh; background: var(--fd-ground); color: var(--fd-ink);
+}
+.fd-stage { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; display: flex; align-items: center; padding-top: var(--fd-header); box-sizing: border-box; }
+.fd-copy { position: relative; z-index: 2; width: min(480px, 37vw); margin-left: max(20px, calc((100vw - 1200px) / 2 + 64px)); }
+.fd-cards { position: absolute; inset: 0; pointer-events: none; }
+.fd-card { position: absolute; left: var(--fd-anchor-x); top: var(--fd-anchor-y); width: var(--fd-card); margin: 0; translate: -50% -50%; pointer-events: auto; will-change: transform, opacity; }
+.fd-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--fd-radius); background: rgba(255, 255, 255, .06); box-shadow: var(--fd-shadow); }
+.fd-card figcaption { margin-top: 10px; font-size: 1rem; line-height: 1.4; color: var(--fd-ink-2); }
+.fd-card figcaption b { display: block; color: var(--fd-ink); font-weight: 600; }
+/* the first card on top of the stack (cards are written in reading order) */
+.fd-card:nth-child(1) { z-index: 9; } .fd-card:nth-child(2) { z-index: 8; } .fd-card:nth-child(3) { z-index: 7; } .fd-card:nth-child(4) { z-index: 6; } .fd-card:nth-child(5) { z-index: 5; } .fd-card:nth-child(6) { z-index: 4; } .fd-card:nth-child(7) { z-index: 3; } .fd-card:nth-child(8) { z-index: 2; } .fd-card:nth-child(9) { z-index: 1; }
+/* the hero variant: the deck fills the stage around a giant word, with no text column */
+.fd--hero .fd-cards { inset: 0; }
+.fd-word { position: absolute; z-index: 0; left: 0; right: 0; top: var(--fd-header); margin: 0; text-align: center; font-size: 17vw; font-weight: 700; letter-spacing: -.06em; line-height: .86; }
+
+/* phones and tablets: no pin; the text, then the pictures as a two-column grid */
+@media (max-width: 960px) {
+  .fd { height: auto; padding-block: 72px; }
+  .fd-stage { position: relative; height: auto; min-height: 0; overflow: visible; display: block; padding-top: 0; }
+  .fd-copy { width: auto; margin: 0; padding-inline: 20px; }
+  .fd-cards { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 18px; margin-top: 36px; padding-inline: 20px; }
+  .fd-card { position: relative; left: auto; top: auto; width: auto; translate: none; }
+  .fd-word { position: relative; top: 0; font-size: 19vw; }
+}
+/* reduced motion: the finished, fanned state, without the pin */
+@media (prefers-reduced-motion: reduce) {
+  .fd { height: auto; }
+  .fd-stage { position: relative; }
+}

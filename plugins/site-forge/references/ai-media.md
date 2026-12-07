@@ -66,7 +66,7 @@ an *images-if-available* path, not a video path. Don't burn time retrying video.
 The best free media in 2026 is gated behind interactive web apps, so `full` hands
 the user exact prompts and waits for the files.
 
-**Images — Google / Gemini** (example-business.com or the app): nano-banana-class
+**Images — Google / Gemini** (gemini.google.com or the app): nano-banana-class
 image gen, free, high quality. Give the user a copy-pasteable prompt per asset,
 e.g.:
 
@@ -74,16 +74,21 @@ e.g.:
 > charcoal architectural-shingle roof, bright overcast sky, shot slightly low,
 > crisp and clean. No text."
 
-**Video — Veo 3.1 Fast in Flow** (labs.google/flow): free, fast, genuinely good
-clips. Give an exact prompt + duration + aspect, e.g.:
+**Video: Veo 3.1 Fast in Google Flow** (flow.google.com). As of Oct 5 2026 (re-read before
+quoting): Flow is an agent chat now (the Frames to Video form is gone); Veo 3.1 Fast costs 20 credits per 8 s clip against 50
+free credits a day on Adam's account; the free download is 720p. The tested method for a
+transformation clip (first and last frame, the end still made by editing the start still, pacing
+by the second) is `scroll-effects.md`, "The Flow route". Give an exact prompt + duration +
+aspect, e.g.:
 
 > "8s slow aerial push-in over a coastal neighborhood toward one home with a
 > pristine new roof, late-afternoon light, gentle motion, cinematic."
 
 The user generates, downloads the mp4/jpg, and drops it in the project folder;
-the agent then embeds it (`components.md`) or extracts scrub frames (below). This
-is exactly how today's hero and before/after assets were produced (Dreamina /
-Seedance for motion, Gemini for stills).
+the agent then embeds it (`components.md`) or extracts scrub frames (below). The
+July 2026 builds produced their hero and before/after assets this way with Dreamina /
+Seedance for motion and Gemini for stills; since Oct 5 2026 Flow is the motion tool
+(Adam: "we'll be using flow").
 
 ## The before/after "same base" trick
 
@@ -103,8 +108,10 @@ Match their pixel dimensions before use so the clip-path aligns.
 
 Any clip (Veo, Seedance, or a stock loop) can drive an Apple-style scroll-scrub.
 Extract a numbered JPEG sequence with `extract-frames.sh` (≈80 frames at ~1200px
-is a good budget for size vs smoothness) and feed it to the canvas scrubber in
-`scroll-effects.md`. No clip available in `auto`? Ken-Burns a single still
+is a good budget for size vs smoothness; it writes `frame_001.jpg`, `frame_002.jpg` ..., the
+names the loader in `scroll-effects.md` expects) and feed it to the canvas scrubber there.
+`scripts/scrub-frames.py` does the same job as WebP plus a `frames.json`, and joins several
+clips into one sequence. No clip available in `auto`? Ken-Burns a single still
 instead (CSS transform on scroll) and note the upgrade.
 
 ## Stock: view candidates before you swap (don't trust URLs blind)
@@ -116,7 +123,7 @@ Swapping in a URL you never looked at is how a pitched slate roof ends up labele
 
 1. Search + collect candidate URLs. The keyed `r.jina.ai` on
    `https://unsplash.com/s/photos/<query>` with `X-With-Images-Summary: true`
-   returns `example-business.com/photo-...` URLs directly; `-H "X-Engine: browser"`
+   returns `images.unsplash.com/photo-...` URLs directly; `-H "X-Engine: browser"`
    is slower and usually unnecessary (default engine works).
 2. Download ~3 per role at preview size (`?w=520&q=70&fm=jpg&fit=crop&auto=format`).
 3. `montage a.jpg b.jpg c.jpg -tile 3x1 -geometry +4+4 grid.png` and **Read the

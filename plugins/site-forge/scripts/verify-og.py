@@ -30,6 +30,7 @@ import struct
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse, urlunparse
 
 REQUIRED = [
     'og:type', 'og:site_name', 'og:locale', 'og:url', 'og:title', 'og:description',
@@ -63,6 +64,14 @@ def meta(html):
 def real_size(data):
     """Pixel dimensions straight from the bytes, so a wrong declared size is caught."""
     if data[:2] == b'\xff\xd8':                                    # JPEG
+        # SOF0/1 are baseline, SOF2 is PROGRESSIVE. Standalone markers (SOI,
+        # EOI, RST0-7, TEM) carry NO length field: reading two bytes for a
+        # length there desynchronises the walk and eventually runs off the end,
+        # which raised struct.error on a perfectly valid progressive JPEG.
+        SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+               0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+        STANDALONE = {0x01, 0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7,
+                      0xD8, 0xD9}
         f, n = io.BytesIO(data), 2
         while True:
             b = f.read(1)
@@ -71,14 +80,30 @@ def real_size(data):
             if b != b'\xff':
                 continue
             m = f.read(1)
-            while m == b'\xff':
+            while m == b'\xff':                       # fill bytes
                 m = f.read(1)
-            if m in b'\xc0\xc1\xc2\xc3\xc5\xc6\xc7\xc9\xca\xcb\xcd\xce\xcf':
-                f.read(3)
-                h, w = struct.unpack('>HH', f.read(4))
+            if not m:
+                return None
+            mk = m[0]
+            if mk in SOF:
+                if len(f.read(3)) < 3:
+                    return None
+                raw = f.read(4)
+                if len(raw) < 4:
+                    return None
+                h, w = struct.unpack('>HH', raw)
                 return w, h
-            ln = struct.unpack('>H', f.read(2))[0]
-            f.read(ln - 2)
+            if mk in STANDALONE:
+                continue                              # no length field
+            if mk == 0xDA:                            # SOS: entropy data follows
+                return None                           # dimensions precede this
+            raw = f.read(2)
+            if len(raw) < 2:
+                return None
+            ln = struct.unpack('>H', raw)[0]
+            if ln < 2:
+                return None
+            f.seek(ln - 2, io.SEEK_CUR)
             n += 1
             if n > 200:
                 return None
@@ -87,12 +112,42 @@ def real_size(data):
     return None
 
 
+PER_CHILD = 3     # pages sampled from each child of a sitemap index
+
+
 def pages_for(host):
     base = f'https://{host}'
     found = []
     code, _, body = get(f'{base}/sitemap.xml')
     if code == 200:
-        found = re.findall(r'<loc>([^<]+)</loc>', body.decode('utf-8', 'replace'))
+        xml = body.decode('utf-8', 'replace')
+        found = re.findall(r'<loc>([^<]+)</loc>', xml)
+        # A sitemap INDEX lists sitemaps, not pages. Read as pages, its children came
+        # back as 24 "problems" (every tag missing on every .xml) and not one real page
+        # of permtracker.app was checked. Descend, and sample each child.
+        if '<sitemapindex' in xml:
+            children, found = found, [f'{base}/']
+            for child in children:
+                c, _, b = get(urlunparse(('https', host, urlparse(child).path, '', '', '')))
+                if c == 200:
+                    found += re.findall(r'<loc>([^<]+)</loc>', b.decode('utf-8', 'replace'))[:PER_CHILD]
+            print(f"  sitemap index: {len(children)} child sitemaps, sampling up to {PER_CHILD} pages from each")
+    # Re-host every URL onto the host we were ASKED to audit. A sitemap declares
+    # its own absolute URLs, and a site that ships a placeholder domain (or a
+    # stale one after a rename) sends the whole audit to someone else's server,
+    # which then reports every tag missing on every page with total confidence.
+    # Hit that exactly once and it cost a false "all 16 tags missing" verdict.
+    # The sitemap tells us which PATHS exist; it does not get to choose the host.
+    rehosted, foreign = [], set()
+    for u in found:
+        pr = urlparse(u)
+        if pr.netloc and pr.netloc.lower().removeprefix('www.') != host.lower().removeprefix('www.'):
+            foreign.add(pr.netloc)
+        rehosted.append(urlunparse(('https', host, pr.path or '/', '', '', '')))
+    if foreign:
+        print(f"  WARNING: sitemap declares foreign host(s) {', '.join(sorted(foreign))};"
+              f" auditing {host} instead. Fix the sitemap: those URLs are what search engines index.")
+    found = list(dict.fromkeys(rehosted))      # an index child can list '/' again
     if not found:
         found = [f'{base}/']
     for extra in ('/404.html', '/thanks.html'):
@@ -127,8 +182,27 @@ def main(host):
                 problems.append(f'{short}: {key} is not absolute ({v})')
 
         ogurl = m.get('og:url', '')
-        if ogurl and ogurl.rstrip('/') != url.rstrip('/'):
-            problems.append(f'{short}: og:url points at {ogurl}, not itself')
+        if ogurl:
+            # On an extensionless site, /thanks.html is FETCHED at that path but
+            # SERVED as /thanks, and the extensionless form is the correct
+            # self-URL. Comparing the fetched path to og:url reported a problem
+            # on every such page. Accept the extensionless equivalent, so the
+            # check still catches a real one (the homepage's og:url copied
+            # everywhere) without crying wolf on correct canonical URLs.
+            def _forms(u):
+                u = u.rstrip('/')
+                out = {u}
+                if u.endswith('.html'):
+                    out.add(u[:-5])
+                    if u.endswith('/index.html'):
+                        out.add(u[:-11] or '/')
+                return out
+            # A 404 page is served at EVERY unmatched URL, so it has no "itself"
+            # to point at; aiming og:url at the home page is the correct choice
+            # there, not a defect. Flagging it just trains you to ignore output.
+            is404 = short.rstrip('/').endswith('/404.html') or short.rstrip('/').endswith('/404')
+            if not is404 and not (_forms(ogurl) & _forms(url)):
+                problems.append(f'{short}: og:url points at {ogurl}, not itself')
 
         t = m.get('og:title', '')
         if t:

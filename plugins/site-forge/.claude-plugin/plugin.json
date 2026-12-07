@@ -1,9 +1,9 @@
 {
   "name": "site-forge",
-  "description": "Build a distinctive, production-grade website (and optional Remotion promo video) for any business, product, or person, then deploy it free. Two modes: auto (fast, autonomous) and full (best quality).",
-  "version": "0.1.0",
+  "description": "Build a distinctive, production-grade website (and an optional promo video) for any business, product, or person, check it with automated QA gates, then deploy it free. Two modes: auto (fast, autonomous) and full (best quality).",
+  "version": "0.2.0",
   "author": { "name": "Adam J Ali", "url": "https://github.com/adam-j-ali" },
   "homepage": "https://github.com/adam-j-ali/claude-skills",
   "license": "MIT",
-  "keywords": ["website", "web-design", "landing-page", "remotion", "deploy"]
+  "keywords": ["website", "web-design", "landing-page", "promo-video", "deploy"]
 }

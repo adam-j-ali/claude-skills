@@ -11,7 +11,9 @@ stops a reference from quietly lowering the bar.
 ---
 
 ## Index
-- [Terra Lawn Care Specialists](#terra-lawn-care-specialists--terra-lawn-carecom) — lawn/home services. Best **conversion-copy** reference in the category; builder-built, so ignore the code.
+- [Terra Lawn Care Specialists](#terra-lawn-care-specialists--example-businesscom) — lawn/home services. Best **conversion-copy** reference in the category; builder-built, so ignore the code.
+- [Details.so's free previews](#detailsso-free-previews-2026-10-21--the-image-driven-pattern-vocabulary) — about 63 real sites' motion, frame by frame: the twelve image-driven patterns, which ones carry information, and the rules that keep them accessible. Adam's direction for every build since: image driven, creative, smooth, clean.
+- [Studio Kiln + Kurppa Hosk](#studio-kiln--kurppa-hosk-2026-07-30--the-award-winning-tier-measured) — the award-winning tier Adam named for his own site (now `profile-personal-agency.md`): 85% media, zero WebGL, a four-size type scale. A teardown, so its stack notes are observations, not advice.
 
 ---
 
@@ -62,7 +64,7 @@ usually put one CTA in the hero and one in the footer.
 
 **5. Real, attributed, verifiable reviews.** Six Google reviews with the reviewer's
 actual name, each linking to the live Google review page
-(`example-business.com/local/reviews?placeid=...`). No fabricated star average, no
+(`search.google.com/local/reviews?placeid=...`). No fabricated star average, no
 made-up count. This is our truth discipline done well by someone else, and the
 linked-to-source pattern is worth adopting: it makes the reviews checkable rather
 than merely claimed.
@@ -181,17 +183,21 @@ transitions), Intellimize. Fonts: PP Mori + Quadrant Text Mono.
 Their typefaces (Teka, Giga) are their own: they run a foundry. That is why the type is unplaceable.
 
 Everything in Kiln's stack is free and well documented. **Lenis + GSAP/ScrollTrigger + SplitType +
-Barba is the whole "feel", and it is a weekend of work.**
+Barba is the whole "feel" of THEIR site, and it is a weekend of work.** (An observation from the
+teardown, not our default: we default to native scroll, `motion-vocabulary.md` section 4, and no
+keyed page transition, `load-transitions.md` rule 4.)
 
-### Steal these four, they are free
+### Four things worth studying, all free (two of them are bends a brief has to name)
 
 1. **The four-size type scale.** Kurppa Hosk uses *exactly* `72 / 45 / 18 / 16`. Nothing between
    45 and 18. The "expensive, lots of empty space" feeling comes from the **missing middle** (the
    h3/h4/lead sizes most sites fill), not from small text.
-2. **Barba page transitions + Lenis smooth scroll.** Changes the feel more than any other single
-   addition.
-3. **A live local clock in the header** (`21:33PM`, updating). Costs nothing, makes the page feel
-   alive before a single scroll.
+2. **Barba page transitions + Lenis smooth scroll** changed the feel of their site more than any
+   other single addition. Observed, not prescribed: it runs against our native-scroll default and
+   the no-keyed-transition rule, so it's a bend a brief has to name.
+3. **A live local clock in the header** (`21:33PM`, updating) makes their page feel alive before a
+   single scroll. Kiln-only: taste-skill bans locale and weather strips as a template tell
+   (`design-stack.md`), so don't carry it to a client site without a reason the brief gives.
 4. **Photography of the work in situ**, not screenshots on a gradient. Kiln's BAFTA poster shot is
    a real wall with real raking sunlight; the Games shot is a hand holding a phone under hard
    green stage light with bokeh. This does most of the work and none of it is code.
@@ -212,3 +218,60 @@ centrepiece section rendered empty. Load that set eagerly at `fetchpriority="low
 Related: **the automation tab reports `document.hidden: true`, so images can screenshot as blank
 grey boxes while being completely fine.** Prove paint by reading pixels (`drawImage` then
 `getImageData` and count distinct colours), never by screenshot.
+
+---
+
+## Details.so free previews (2026-10-21) — the image-driven pattern vocabulary
+*Added 2026-10-21 from the free previews a signed-out visitor sees (8 per page, about 63 across nine
+categories), studied from Details' own preview videos. Full study, frames and boards:
+`~/.claude/explanations/20261021_details_so/` (`PATTERNS.md`, `raw/sheets/`, `raw/boards/`).*
+
+**Adam's direction, Oct 21 2026: "visual heavy aka images unique creative around them ... all image driven
+... all smooth clean too."** Treat it as the default for every build, inside the craft floor.
+
+**What the good ones share (steal all of this):** the picture is the content (photography or the product
+fills the frame; type is one or two huge words or small and quiet); one idea and one motion per section; the
+reader drives it (scrubbed by scroll, stops when scrolling stops: "the strongest examples add rhythm and
+hierarchy without hijacking control"); real images cropped hard; a tight palette so the photos carry colour;
+short, eased motion.
+
+| Pattern | Seen on | Carries information? |
+|---|---|---|
+| Pinned list, changing picture (or a sideways word ribbon) | Hone, Superpower, Santalarch | yes: steps, services, stages |
+| Photo grows to fill (and full frame shrinks to a card) | Haven Constructions, Realevate, Sunny Bonnell | yes: a reveal into the next section |
+| Stacked cards (each slides over, the last tilts back) | Agrumea Farm, SweetTape | yes: numbered offers, topics |
+| Scattered photos round one headline | Tengile MalaMala, Sundrop, Offforum | some: an about or a world |
+| Real product UI on full-bleed photography | Google Health, Plasma | yes: what the product says, in context |
+| Words lit in step with the picture | Eduard Bodak, Tesoro, Hone | yes |
+| Grid of squares as a transition | Transform9, Heron AI (button) | a little |
+| Big numerals row | Griflan | yes |
+| Draggable cards, curved photo strips, loud page washes | Eduard Bodak, Segerman, SweetTape | showmanship |
+
+**How to build the useful ones:** a sticky stage N screens tall with scroll progress driving the active
+index, `scale`, `clip-path: inset()` or a crossfade (`scroll-effects.md`, step-driven stories, for measuring
+progress correctly); stacked cards are `position: sticky` with rising `top`; scattered photos move a few pixels
+per scroll step by depth.
+
+**What to leave behind:** scroll hijacking and smooth-scroll libraries (native scroll is the default,
+`stack-and-wiring.md`); self-running loops (a pause is required past 5 seconds, WCAG 2.2.2); text set on a
+photo without a solid band; stock people presented as customers; mock screens with invented data; anything
+that pushes the page's main action below the fold. Reduced motion gets the finished layout, and phones get the
+simple stack (picture, caption, picture).
+
+**One showpiece per site (Adam, Oct 21 2026).** He loved PERM Tracker's pinned sideways stage on its attorney page
+and said "keep going more like that"; the same stage on three more pages got "rest dont need it lol doing too much".
+"More like that" means more real pictures and fewer words. Elsewhere, plain picture bands: the real capture beside
+the words, stacked, each band in the page's own column. Ask before putting a pinned or scrubbed piece on a second page.
+
+**Build it so scrolling stays smooth.** Write every per-frame value as a CSS variable registered with `@property`
+(`inherits: false`) on the element that reads it, never on a section whose whole subtree would restyle each frame;
+do the work once per animation frame and skip frames where nothing moved. Measure with `scripts/scroll-perf.mjs`
+before and after (a card stack went from 1,110 ms to 76 ms of style work over one scroll, jerky frames 9 to 1 in 100).
+
+**Free:** a signed-out visitor sees the previews; a free account gets a one-time 20 MCP credits that never refill
+(about one search and six inspections). Adam has a free account, and the `details` MCP has been connected in his
+Claude Code since Oct 21 2026. The full library is Pro, $9 a month on a yearly plan, with 300 credits a
+month (Max, $19, adds the code Vault): `claude mcp add details --scope user --transport http
+https://api.details.so/mcp`. Their Terms forbid scraping or mass-downloading; read single items through their `.md`
+pages. Free alternatives (Recent, formerly Godly; Land-book Motion; One Page Love's free MCP; UICapsule's free MCP;
+Codrops and GSAP for code): `~/.claude/explanations/20261021_details_so/FREE.md`.
