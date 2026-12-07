@@ -23,6 +23,15 @@ Reasoning works for "is this cache regenerable?" It doesn't work for "should I d
 - `~/.claude/` — Claude Code global config. Skills, commands, hooks, settings, the whole system.
 - `~/.claude/projects/` — auto-memory dirs. Years of context.
 - This skill's own files — refuse to delete self.
+
+### Scheduled jobs (added 2026-09-07)
+
+- Your own launchd jobs (`~/Library/LaunchAgents/<your-label>.*.plist`), for example a runner on your own
+  connection that fetches what cloud CI gets refused. Deleting one silently stops the job; the right removal is
+  `launchctl bootout gui/$(id -u)/<label>` and then the file, and only when the owner says so.
+- A job's own log folder (`~/Library/Logs/<job>/`), one log per run and pruned by the job itself. Small,
+  self-limiting, and the only record of what a run did. Not a cache.
+- A job's lock directories (`<repo>/.<job>.lock`): one present means a run is in progress.
 - `~/.cursor/`, `~/.vscode/` — IDE config (extensions are 🟡, but settings/state is 🔴).
 
 ### Your active code + workspaces

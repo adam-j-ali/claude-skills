@@ -3,6 +3,23 @@ name: jina-image-search
 description: "Find and scrape images from the web using Jina AI. Use this skill when the user asks to find images, search for photos, get pictures from Unsplash/Pexels/Pixabay, needs stock photos for presentations, websites, or designs, or mentions finding images online."
 ---
 
+<references_contract>
+## References are mandatory, not optional
+
+This skill ships **1 reference file(s)** (7KB). They exist because
+the details in them were expensive to learn and are wrong to guess at.
+
+**The rule: read the matching reference BEFORE you act, never after.** Reading it
+afterwards to check your work is too late, the mistake is already in the output.
+If a task touches an area below and you have not opened that file this session,
+you are not ready to do the task. Opening one is cheap; redoing shipped work is not.
+
+Every reference is auto-loaded below, so they are already in context: use them.
+
+@references/api-details.md
+
+</references_contract>
+
 # Jina AI Image Search & Web Scraping
 
 <objective>

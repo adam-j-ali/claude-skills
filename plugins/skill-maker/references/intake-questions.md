@@ -33,7 +33,7 @@ Then a free-text follow-up: "What's the name?"
 - `Skill dir` (`~/.claude/skills/<name>/`) — single-machine private
 - `Current repo` (`./<name>-history.md`) — tied to a specific project
 - `External repo` (e.g., `~/<projname>/`) — multi-device sync via git
-- `.planning/` (`.planning/<name>/`) — for project workflow files (GSD-style)
+- `.planning/` (`.planning/<name>/`) — for project workflow files
 
 ### Q4 — Compaction pattern (only if stateful)
 

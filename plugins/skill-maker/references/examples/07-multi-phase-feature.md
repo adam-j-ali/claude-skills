@@ -1,6 +1,6 @@
 # Example: Multi-Phase Feature (per-feature dirs + multi-agent)
 
-Use when each "instance" of work is large enough to warrant its own directory + multiple artifacts + multiple agents. Like `/gsd-feature`.
+Use when each "instance" of work is large enough to warrant its own directory + multiple artifacts + multiple agents.
 
 ```yaml
 ---
@@ -85,6 +85,5 @@ Spawn `code-reviewer` subagent → writes NNN-REVIEW.md
 
 **Compaction**: Pattern 9 (atomic per-event dirs + git history is the archive).
 
-**Gold standard**: `~/.claude/skills/gsd-feature/SKILL.md` (821L) + `.planning/features/` directory structure.
 
 **When to use**: complex work where merge conflicts and multi-agent ownership matter. Overkill for simple stuff.

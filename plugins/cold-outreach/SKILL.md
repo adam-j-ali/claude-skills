@@ -103,6 +103,8 @@ placeholders from `references/config.md` and the prospect research.
 - Inline styles only (email clients strip `<style>` tags); plain-text version always included.
 - System font stack, ~15px, line-height 1.6, near-black text; one clear link, not a loud button.
 - Keep it short and text-first for deliverability — avoid heavy images on a first send.
+- The HTML meets WCAG 2.1 AA: `<html lang="en">` and a `<title>`, `role="presentation"` on layout
+  tables, `alt` on images, text 4.5:1, and link text that says where it goes.
 
 ## Sending Protocol
 

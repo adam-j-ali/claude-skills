@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "adamjali",
   "description": "Practical Claude Code skills: deep-dive research & teardowns, web build/deploy, image search, repo audit, disk cleanup, outreach, and a skill generator.",
-  "owner": { "name": "adamjali", "url": "https://github.com/adam-j-ali" },
+  "owner": { "name": "Adam J Ali", "url": "https://github.com/adam-j-ali" },
   "plugins": [
     {
       "name": "explain",

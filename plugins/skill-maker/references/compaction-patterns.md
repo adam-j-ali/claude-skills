@@ -136,7 +136,7 @@ grep -A1 '^- ' SAVED_RULES_SECTION
 - Compaction happens at INDEX level only — `STATE.md` references the dir, no full content
 - Old dirs stay in git history forever
 
-**Files**: `gsd-feature` per-feature directories, `gsd-debug` resolved subfolders
+**Files**: none installed since GSD left (Nov 9 2026); the pattern stands on its own
 
 **Why this beats appending-to-one-big-file**: avoids merge conflicts when multiple events overlap, each artifact has single owner, file system IS the index.
 
@@ -150,7 +150,7 @@ grep -A1 '^- ' SAVED_RULES_SECTION
 - Move file (don't delete) when status changes
 - No compaction — git history preserves everything
 
-**Files**: `~/.claude/skills/gsd-add-todo/`, `~/.claude/skills/gsd-debug/`
+**Files**: none installed since GSD left (Nov 9 2026); the pattern stands on its own
 
 **Why this works**: file system IS the index. `ls pending/ | wc -l` is the count. Trades file count for query simplicity.
 

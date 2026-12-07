@@ -3,6 +3,30 @@ name: disk-cleanup
 description: Free up disk space on macOS by safely cleaning regenerable caches, old runtime versions, and bulky one-off artifacts. Use when the user asks to "clean my disk", "free up space", "low on storage", "no space left", "storage almost full", "running out of disk", "df full", "what's eating my disk", "macbook full", "tidy storage", "system data huge", "purge caches", "empty trash", or mentions disk pressure. Categorizes findings green/yellow/red, auto-executes safe items, asks via 3-option gate (Approve/Modify/Skip) on uncertain ones, preserves a keep-list across runs, never touches credentials, project source, or system internals. Single-machine state in skill dir; resumable mid-run.
 ---
 
+<references_contract>
+## References are mandatory, not optional
+
+This skill ships **3 reference file(s)** (8KB). They exist because
+the details in them were expensive to learn and are wrong to guess at.
+
+**The rule: read the matching reference BEFORE you act, never after.** Reading it
+afterwards to check your work is too late, the mistake is already in the output.
+If a task touches an area below and you have not opened that file this session,
+you are not ready to do the task. Opening one is cheap; redoing shipped work is not.
+
+The full map with per-file triggers is in this skill (see the reference index /
+map section below). Do not treat it as a menu of optional extras: it is the
+index of what you are required to know before touching each area.
+
+Manifest:
+
+- `references/auto-fix-categories.md` (3KB) — 🟢 Auto-Fix Categories — Regenerable Caches
+- `references/safety-invariants.md` (3KB) — Safety Invariants — 🔴 Never-Touch List
+- `references/sensitive-patterns.md` (2KB) — Sensitive File Patterns — Always Prompt Before Delete
+- `state.md` — /disk-cleanup State Log (starts empty)
+
+</references_contract>
+
 <objective>
 Reclaim disk on macOS by reasoning about what's safe to delete on this machine, given your saved rules and the cliffs in `references/safety-invariants.md`. Categorize findings into 🟢 (auto), 🟡 (ask via 3-option gate), 🔴 (refuse), preview before deleting, then execute. Single-actor `[session]`. Resumable mid-run via `state.md` IN_PROGRESS marker.
 
@@ -91,6 +115,8 @@ Show the full plan: every 🟢, every 🟡 group with rationale, every 🔴 refu
 Run the green items. Order them least-invasive first (small file sweeps → cache purges → tool-managed cleanups like `brew autoremove` and `pnpm store prune`). Capture before/after sizes for the delta report. If one fails, log and continue — green items are independent.
 
 Permission denied (e.g., Chrome holds Profile 5 cache while running) — log and move on. Don't fight it.
+
+Bulk deletes, moves and dedupes outside the cache folders go through `scripts/guarded-rm.py` (checks, manifest row, sha1; saved rule `guarded-deletes`).
 </phase>
 
 <phase name="6_ask_yellow">

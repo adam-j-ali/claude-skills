@@ -11,12 +11,12 @@ Complete spec of YAML frontmatter fields available on `~/.claude/skills/<name>/S
 | `when_to_use` | optional | string | Adds to trigger budget; cleaner separation from `description` prose | Splits "what" from "when" |
 | `argument-hint` | optional | string | Hint shown to user when they call `/<name> ` | ONLY use if body references `$ARGUMENTS` |
 | `arguments` | optional | structured | Newer fielded version of arguments | See Anthropic docs for schema |
-| `allowed-tools` | optional | array | Restrict which tools the skill can use | ONLY when restricting; default allows all |
+| `allowed-tools` | optional | array | Pre-approves tools for the turn that invokes the skill; doesn't restrict | Rarely needed |
 | `disable-model-invocation` | optional | bool | If `true`, skill is manual-only (no auto-discovery from description) | Use for dangerous skills that should be `/explicit` only |
 | `user-invocable` | optional | bool | If `false`, only the model can invoke (not user via `/`) | Rare |
 | `paths` | optional | array of globs | Auto-load only when CWD or open file matches glob | New 2026; underused. Use for path-scoped skills |
-| `model` | optional | string (`sonnet`/`haiku`/`opus`) | Force specific model for this skill | Most skills inherit; only set if specific need |
-| `effort` | optional | string | Resource hint | See docs for values |
+| `model` | optional | string | Switches the model for the rest of the turn | **Never set: skills inherit the session model** |
+| `effort` | optional | string | Overrides the session effort level | **Never set: skills inherit the session effort** |
 | `context` | optional | object | E.g., `{fork: true}` to fork session | Rare |
 | `agent` | optional | string | Force routing to specific agent | Rare |
 | `hooks` | optional | object | Skill-level hook config | Rare |
@@ -93,15 +93,9 @@ Use sparingly. Examples:
 
 When set, skill body doesn't load into context until user types `/<name>`. Saves tokens but loses auto-discovery.
 
-## `model:` field
+## `model:` and `effort:` fields
 
-```yaml
-model: sonnet     # default for most skills
-model: haiku      # fast/cheap, simple tasks
-model: opus       # only if the skill specifically needs it
-```
-
-Most skills should inherit the session model — leave `model:` unset. Only set it if the skill explicitly needs a smaller/cheaper model (rare).
+Leave both out. A skill without them runs on the session's model and effort, so it always gets the latest model at whatever effort the session runs. Per the current docs, `model` sets the model for the turn when the skill runs from `/name`, and `effort` "Overrides the session effort level"; either one pins the skill below the session.
 
 ## `argument-hint:` field
 
@@ -116,7 +110,7 @@ Don't set if the skill is a no-argument skill.
 
 ## `allowed-tools:` field
 
-Restrict tool access. Default = all allowed. Use to:
+Per the current docs (checked 2026-09-23), `allowed-tools` pre-approves tools for the turn that invokes the skill; it doesn't restrict anything. Leave it out unless a skill needs a tool to run without a prompt. The older notes below assumed it restricted tools:
 1. Prevent destructive tools in low-risk skills (read-only)
 2. Comply with security boundaries
 3. Reduce LLM's "tool choice fatigue"
@@ -127,7 +121,7 @@ allowed-tools: [Bash(git:*), Bash(ls:*)]              # restrict bash to specifi
 allowed-tools: [Skill(perm-email)]                    # one-line router that delegates
 ```
 
-The last form is a one-line command file (e.g. `~/.claude/commands/create-hook.md`) that just delegates to a real skill via the Skill() tool.
+The last form is a one-line command that just delegates to a real skill via the Skill() tool. One setup's four `/create-*` wrappers used it until Nov 9 2026, when they were deleted: a skill is callable by its own name, so a wrapper is worth having only when the command's name differs from the skill's.
 
 ## What NOT to put in frontmatter
 

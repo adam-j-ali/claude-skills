@@ -74,6 +74,11 @@ Sign-off + footer + unsubscribe
 `bgcolor` alongside CSS for Outlook; no JS, no background images; keep it text-heavy on early
 sends for deliverability; always include a plain-text version.
 
+**Accessibility (WCAG 2.1 AA):** `<html lang="en">` and a `<title>`; `role="presentation"` on every
+layout table; real headings, and live text for every word; `alt` on any image (`alt=""` if decorative);
+text 4.5:1 on its own background, in both the `bgcolor` and the CSS; link text that says where it goes
+(never "click here"); a clear subject.
+
 ### Phase 3 — Test (MANDATORY)
 **Never skip. Never send without explicit confirmation.**
 1. Create a broadcast on the **test segment** (id from config).

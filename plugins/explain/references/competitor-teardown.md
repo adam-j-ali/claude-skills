@@ -67,3 +67,214 @@ A Workflow result over ~25K tokens won't fully page into context. Split it to di
 
 ## Output doc set (scale to the ask)
 `SUMMARY.md` · `COMPARISON.md` · `ESTIMATORS.md` · `REPLICATION-BLUEPRINT.md` · `ARCHITECTURE.md` · `NAMESPACE.md` · `SOURCES-*.md` · `DETAILED-<slug>.md` (one per subject) · `artifacts/` (raw structured recon JSON, browser captures, source-verification). Display the exec summary + file index in the conversation; save everything to `~/.claude/explanations/<date>_<slug>/`.
+
+---
+
+## Crawl-first for marketing sites (added 2026-08-08, from a 240-page agency teardown)
+
+For a **content/marketing** target — an agency, a local business, a competitor's public
+site — the cheap high-yield move is not an agent fan-out. It is: **enumerate every URL from
+robots→sitemap, fetch them all to disk in Python, and analyse the corpus.** 240 pages took
+under two minutes and produced findings no page-by-page read would have surfaced, because
+the findings were *distributional*.
+
+**Do it in Python, not shell** (the ugrep/BSD-grep dialect trap), 4 workers, small delay,
+and save raw HTML — you will want to re-measure after you find a bug in your extractor,
+and re-fetching is rude.
+
+### The five checks that paid off, in order of yield
+
+1. **`md5` every page.** One hash across N pages = client-rendered SPA. Then the only
+   thing raw HTML can tell you is what a crawler sees in the `<head>` on **every** URL —
+   which is often the biggest finding available. example-business.com: 87 files, one hash, one
+   canonical (`/`) for the whole site.
+2. **Canonical vs self, per page.** A wrong canonical is an *active* de-index instruction,
+   strictly worse than a missing one. Distinguish "canonicalises to the homepage" (fatal)
+   from "canonical missing" (untidy).
+3. **Duplication with chrome subtracted.** Strip comments → drop sentences on >40% of pages
+   → report unique body words → then pairwise overlap. >60% across a programmatic set is a
+   doorway grid. Length is no defence: 36 pages × 1,459 words at 94.6% overlap.
+4. **Price extraction across the whole corpus, deduped by sentence.** This is where the
+   commercially useful stuff lives, and it catches **stale conflicting price lists** that
+   no single-page read would ever reveal (one target had $1,600 / $1,400 / $900 live for
+   the same service).
+5. **Claim inventory.** Regex the corpus for `#1|best|award[- ]winning|guarantee|\d+\+? years|
+   \d+\+? clients|100%|proven`, dedupe, count. Then check each against the target's own
+   other pages first — the cheapest contradictions are internal ("over 15 years" on 38
+   pages vs "It all started back in 2015" on the About page).
+
+### Then, and only then, the browser
+
+Use it for what curl cannot reach, and script the walk. For an SPA, `history.pushState()` +
+`dispatchEvent(new PopStateEvent('popstate'))` in a loop captures rendered head + content
+for N routes **without N full page loads**. Note the caveat when you report it: a pushState
+walk can carry state between routes, so anything surprising (a route that does not set its
+own `<title>`) needs one real navigation to confirm before you call it a defect.
+
+Cold **and** warm perf readings, at `390x844x3`. Warm-but-still-slow means execution, not
+payload.
+
+### Ground truth
+
+Verify the target's marquee claim against the **client's own live site**, not the target's
+retelling. A case study claiming "102 five-star Google reviews" was confirmed by loading
+the client's site and finding "5.0 · 120 Google Reviews" — which both corroborates the
+claim and dates it. That single check is the difference between "they claim" and "verified".
+
+### Say what you retracted
+
+If a measurement changes mid-run, put the retraction in the SUMMARY, not just the fix. A
+teardown that never corrects itself is not more trustworthy, it is less.
+
+---
+
+## Recon technique, from a landscaping-company teardown (2026-08-12)
+
+A scout of a four-month-old state corporation that looked like a startup and turned
+out to be a nine-year operator mid-rebrand. What generalises:
+
+### The phone number is the join key, not the name
+
+Searching the exact business name returned competitors and nothing else. Searching
+the **raw phone number** in quotes returned the whole picture in one query: the
+owner's personal profile, two sibling brands, a legacy LLC, a Yelp listing under a
+different name, and community-group posts. **When a small operator has a thin brand,
+the phone number is the identifier that actually resolves.** Search it in every format
+(with dashes, with parentheses, digits only), and the email too.
+
+That query exposed an **operator cluster**: one person, three registered entities, one
+number. Expect this shape on small trades and check for it explicitly, because tearing
+down "the company" while missing that two more brands share its phone gives a wrong
+picture of size, history and reputation.
+
+### Bot walls, ranked by what opens them
+
+| Surface | `WebFetch` | `r.jina.ai` | Real browser |
+|---|---|---|---|
+| The state corporate registry | 403 always | **works** | works |
+| Facebook business page | title only | **works** | works |
+| Facebook photo permalink | login wall | login wall | works |
+| Yelp | 403 | CAPTCHA | **works** |
+| Google Maps / GBP | JS shell | 403 | **works** |
+| Bizapedia / OpenCorporates | CAPTCHA | CAPTCHA | not attempted |
+| County property appraiser | CAPTCHA | CAPTCHA | **its GIS REST API, no browser** |
+
+Two worth remembering. **A county property appraiser almost always fronts a public
+ArcGIS REST service** that returns parcel JSON with no CAPTCHA: query the site-address
+layer for the parcel id, then the parcels layer for the record. That produced the
+owner of record and the land-use code when every listing site 403'd or challenged.
+And **never solve a CAPTCHA** — report the gap and route around it.
+
+### Flattening a page destroys containment, and the failure is selective
+
+Three wrong claims in one teardown, all from reading text dumps:
+
+| Claim | What it really was |
+|---|---|
+| "2026 Neighborhood Favorite Winner" | a badge on the **neighbourhood** card, not the business |
+| "nine years of trading" | a Nextdoor **commenter's** address-verification date |
+| "N likes · M talking" | a stale `og:description`; the live page is a **profile** with followers, not likes |
+
+**Strings that can only mean one thing survive flattening**: phone numbers, emails,
+domains, document numbers, EINs. **Badges, dates, counts and ratings do not**, because
+their meaning lives in what they are attached to. Anything destined to be published as
+a credential or a tenure claim gets **rendered and read in position** first.
+
+A related tell: when a scraped metric has the **wrong shape** for the object (likes on
+something that only has followers), the source described a different object.
+
+### Verifying a licence claim is a clean negative or nothing
+
+The operator advertised well work on three listings he controlled. Checking it meant
+knowing that the state licenses water-well contractors through a **regional water
+agency**, not the trade licensing board. The agency publishes the full licensee table; probing it for
+exact strings gave a negative, and **calibrating that negative against the same list
+carrying his direct local counterparts** is what made it meaningful rather than a
+coverage gap. State clearly when a registry defeated you — "not determined" is a
+finding, "no licence found" when you could not search is a fabrication.
+
+---
+
+## ASK WHAT THE TEARDOWN IS *FOR* — compete or recreate (added 2026-08-19)
+
+**This is now a required question at B2, and it changes the deliverable, not just the emphasis.**
+
+On one competitor run I produced a complete competitive-intelligence doc set — business
+model, offer, stack, SEO, data integrity, threat assessment, a cracked estimator — and the user's
+reply was *"i prob want to recreate it… esp the clean photo images and the creatives, media,
+diagrams, graphics, infographics, visuals, structure."* **None of that was in it.** I had not
+downloaded a single image, looked at one creative, worked out how any of it was produced, or
+mapped the section structure. A second full pass was needed.
+
+The schema in this file is competition-shaped by default (`apiCatalog`, `estimator`,
+`monetization`, `security`, threats). That is right for "should we worry about them" and wrong
+for "I want to build one of these."
+
+### The two shapes
+| | **COMPETE** | **RECREATE** |
+|---|---|---|
+| Question | Are they a threat, what do they know | How do I build this |
+| Core docs | `COMPARISON.md`, `ESTIMATORS.md`, data integrity, operator cluster | `REPLICATION-BLUEPRINT.md`, `CREATIVE-SYSTEM.md` |
+| Assets | filenames are enough | **download every one and LOOK at it** |
+| CSS | tokens + defects | **component recipes, verbatim, with the cascade** |
+| Structure | page list | **section-by-section skeleton per page template** |
+| Copy | positioning summary | **the section-by-section job of each block** |
+
+**Default to asking. If the user already said "recreate / rebuild / I want to make one",
+skip straight to RECREATE and do both.**
+
+### RECREATE adds five passes that COMPETE never runs
+1. **Harvest every asset and build a contact sheet.** Every `src|href|content|poster|srcset`
+   matching an image/video extension, downloaded, dimensions + format + alpha + frame count
+   tabulated, composited onto a checkerboard, and **actually viewed**. This is where the real
+   finding usually is — on that run it was that the entire "infographic" layer was three phone
+   mockups and **there were no diagrams at all**, which is only visible once you look.
+2. **Upscale and read anything containing UI.** Their product mechanic (a two-field form; a
+   personalised whiteboard photo) was legible only after resizing a 425px GIF frame 3×. A
+   competitor's own screenshots are the cheapest product intel available.
+3. **Section skeleton per page type.** Walk `<section|header|footer|nav>`, print class, id, the
+   eyebrow and the first heading. Five page templates fell out of that site in one pass, and the
+   universal `FAQ → CTA` ending with it.
+4. **Component CSS verbatim**, not just `:root`. Grep the stylesheet for the signature selectors
+   and print the declarations. Their CSS carried the author's own **reasoning in comments**
+   (why `min(100vh,1000px)` beats `100vh`), which no amount of inspection would have recovered.
+5. **How each creative was produced, and never guess.** Asserting
+   provenance from style is a fabrication. Metadata, C2PA, reverse-image or the
+   client's word — otherwise "origin undetermined."
+
+### And the truncation rule, because it bit here
+`text[:7000]` of a homepage read exactly like the whole homepage and **cost an entire pricing
+section** with a billing toggle and eight features. **Print the total length beside any slice,
+and never form a verdict about a document from a slice of it.**
+
+## Field lessons from the brag + HyperFrames teardown (2026-09-23)
+
+### Adoption numbers come from the registries, not from articles
+An aggregator said Remotion drew "~60k" npm downloads a week; `api.npmjs.org` said **1,230,349**
+(20x). The same aggregator overstated two smaller tools. Take downloads from
+`api.npmjs.org/downloads/point/last-week/<pkg>`, stars and creation dates from the GitHub API, and
+release cadence from `npm view <pkg> time --json`. Registry calls are free, fast and primary.
+
+### For a tool, prove the mechanism with a toy, then run the real thing on the target machine
+A 178-line reproduction of HyperFrames' render loop (clock shim, seek, screenshot, FFmpeg pipe)
+rendered a correct clip twice with byte-identical output. That turned "how it works" from a
+paraphrase into a measurement and sized "what would it take to build your own". Then the real
+tool, run on the user's own Mac, rendered three **blank** videos while printing "artifact validated".
+Neither finding exists in any doc: an explainer that never runs the tool can't know either.
+
+### A delegated code map is a claim; spot-check its load-bearing lines
+The pipeline-mapping agent's report held up on all twelve lines re-read at their citations, and
+that re-read is what made its numbers safe to publish. Verify before quoting, even when it
+usually holds.
+
+### Licences: read the text, not the tag, and the product-specific terms over the general ones
+- A model card tagged MIT (VibeVoice) also said "research and development purposes only".
+- A pricing table's missing row is not the terms: ElevenLabs' *general* terms make free-plan
+  output non-commercial, while its *music* terms allow free-plan commercial use with a credit.
+- Some Remotion sound effects are labelled on their own detail pages as "not explicitly released
+  under a free license": a package's MIT licence covers its code, not the media it points at.
+
+### Two summaries of one page can both be wrong
+A search summary said "AI-assisted"; a fetch summary quoted "No AI assistance". The raw page text
+showed the quote was the site's header and the track page said neither. When a summary carries a
+decision, fetch the page and read the text yourself.

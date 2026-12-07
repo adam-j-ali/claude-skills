@@ -119,3 +119,59 @@ curl "https://r.jina.ai/https://unsplash.com/s/photos/nature" \
 - Add `X-Wait-For-Selector` for dynamic content
 - Increase timeout if needed
 - Try simpler queries with fewer results
+
+---
+
+## What `r.jina.ai` actually breaks through (measured 2026-08-12)
+
+Reader is not just a nicer `WebFetch`. On some surfaces it is the only thing that
+works without a browser, and on others it is no better. Measured on a real recon job:
+
+| Surface | `WebFetch` | `r.jina.ai` | notes |
+|---|---|---|---|
+| **Facebook business page** | `<title>` only | **full page** | About, services, contact, page-transparency, first post, photo URLs |
+| **a state corporate registry's search** | **403 on every URL shape** | **works** | entity search AND detail pages; no header combination fixes the 403 |
+| Facebook photo permalink | login wall | login wall | needs a real browser |
+| Yelp | 403 | CAPTCHA | needs a real browser |
+| Google Maps / GBP | JS shell | 403 | needs a real browser |
+| Bizapedia / OpenCorporates | CAPTCHA | CAPTCHA | — |
+| Nextdoor business page | partial | **works** | phone, email, website, hours, categories |
+
+Two practical notes:
+
+- **Keyless Reader works** (drop the `Authorization` header). Only `s.jina.ai` needs a
+  key, so when the key is exhausted use the built-in `WebSearch` for the search half
+  and keyless Reader for the reads.
+- **Reader returns image URLs at whatever size the page served.** On fbcdn the `ctp`
+  sizing parameter is *not* covered by the `oh` signature, so raising or dropping it
+  yields the full-size asset (206x206 became 1536x1536); dropping `stp` or `cstp`
+  breaks the signature and 403s.
+
+## Google Images through Claude-in-Chrome (measured 2026-09-17)
+
+For a labelled diagram no open library has, Google Images in a Claude-in-Chrome tab works
+without Jina, and it's how most people source images by hand.
+
+1. `navigate` to `https://www.google.com/search?udm=2&q=<terms>` (`udm=2` is the images tab).
+2. Reading `a[href*="/imgres?"]` for its `imgurl` parameter returned **0** results on the
+   current page. The page source still carries the full-size URLs, so regex them out with
+   `javascript_tool`:
+
+   ```js
+   const html=document.documentElement.innerHTML;
+   const re=/https?:\/\/[^"'\\\s<>]+?\.(?:jpe?g|png|gif|webp)(?:\?[^"'\\\s<>]*)?/gi;
+   const seen=new Set(), out=[]; let m;
+   while((m=re.exec(html))!==null){ const u=m[0].replace(/\\u003d/g,'=').replace(/\\u0026/g,'&');
+     if(/gstatic\.com|google\.com|googleusercontent|favicon|logo|sprite|shutterstock|dreamstime|ftcdn|istockphoto|alamy|123rf|vectorstock|adobe|researchgate/i.test(u)) continue;
+     if(!seen.has(u)){seen.add(u); out.push(u);} }
+   out.slice(0,40).join('\n');
+   ```
+
+   The stock-site names drop watermarked previews; `researchgate` is there because step 4.
+3. Fetch with `curl -sL -A "<desktop Chrome user agent>" --max-time 25`, **outside the
+   browser**. A page-driven download can break the browser
+   extension.
+4. **`file -b` every download before looking.** 3 of 9 came back as HTML: both ResearchGate
+   figures (a 20 KB bot page each) and a UNSW thumbnail (a 199-byte error page).
+5. Put the real images on one contact sheet and look before choosing.
+

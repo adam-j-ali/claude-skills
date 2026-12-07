@@ -82,4 +82,4 @@ If state shows IN_PROGRESS:
 
 **Gold standards**:
 - `~/.claude/commands/sync.md` (545L — gold standard for checkpoint resumption)
-- `~/.claude/commands/github-audit.md` (249L — gold standard for phases + history pruning)
+- `~/.claude/skills/github-audit/SKILL.md` (gold standard for phases + history pruning; a 249-line command until it became a skill)

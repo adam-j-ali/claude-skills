@@ -1,6 +1,6 @@
 # Example: Information-Display Skill (zero-context output)
 
-Use when the skill's job is to display reference content / help / config without ever editorializing. Like `/gsd-help`.
+Use when the skill's job is to display reference content / help / config without ever editorializing.
 
 ```yaml
 ---
@@ -30,7 +30,6 @@ The user wants the reference, not your interpretation.
 
 **Pattern**: zero-context output rule. The skill says explicitly "don't add commentary."
 
-**Gold standard**: `~/.claude/skills/gsd-help/SKILL.md` (496L — long because it's a comprehensive reference, but the rule at top keeps invocations tight).
 
 **When to use**:
 - Help / documentation skills

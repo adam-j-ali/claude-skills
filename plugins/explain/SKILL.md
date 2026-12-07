@@ -16,6 +16,23 @@ when_to_use: >
 argument-hint: "[github-url | website | competitor | concept | landscape]"
 ---
 
+<references_contract>
+## References are mandatory, not optional
+
+This skill ships **1 reference file(s)** (21KB). They exist because
+the details in them were expensive to learn and are wrong to guess at.
+
+**The rule: read the matching reference BEFORE you act, never after.** Reading it
+afterwards to check your work is too late, the mistake is already in the output.
+If a task touches an area below and you have not opened that file this session,
+you are not ready to do the task. Opening one is cheap; redoing shipped work is not.
+
+Every reference is auto-loaded below, so they are already in context: use them.
+
+@references/competitor-teardown.md
+
+</references_contract>
+
 <essential_principles>
 ## How This Skill Works
 
@@ -127,6 +144,7 @@ Full playbook in `references/competitor-teardown.md`. Skeleton:
 - **B0 Ground**: check memory + `~/.claude/explanations/` for prior analysis; extend, don't redo.
 - **B1 Scout**: one light passive-recon agent per target (WebFetch + headers + WebSearch) → grounded snapshot + what needs a browser.
 - **B2 Confirm gate**: present snapshot + scope + the recon boundary (`<scope_boundary>`); `AskUserQuestion` for go/depth/browser — skip only if the user already said "go deep / full shebang".
+  **Also settle COMPETE vs RECREATE here — it changes the deliverable, not the emphasis.** "Are they a threat" and "I want to build one of these" need different doc sets; a full competitive teardown can contain none of what a rebuild needs (assets, creatives, section structure, component CSS). If the user said recreate/rebuild/make one, do both. See the reference.
 - **B3 Deep recon (Workflow)**: one structured agent per subject, all sharing the per-subject schema (in the reference). `pipeline()` by default; split big outputs to disk.
 - **B4 Browser (Claude-in-Chrome)**: capture on-load network, render SPAs, **live-probe estimators across an input grid**, security headers, paywall/auth copy — within the boundary (no CAPTCHA/auth bypass, no mutating endpoints, never submit the user's data). Persist captures as you go.
 - **B5 Reverse-engineer**: every calculator → runnable TypeScript reference impl → validate vs the live grid → benchmark vs authoritative ground truth.
