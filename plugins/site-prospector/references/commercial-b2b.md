@@ -75,7 +75,8 @@ almost entirely by relationship rather than marketing.
 5. **LinkedIn.** Property and facility managers are there. Homeowners are not.
 6. **Commercial-intent search.** Real but small: "commercial landscaping <county>", "HOA lawn
    maintenance contractor <city>". Low volume, very high value, so it is a **service page** (not
-   the map pack) and it justifies Google Ads because a click is worth far more.
+   the map pack). A click is worth far more here, which is why other agencies run Google Ads on
+   it; we don't offer ads (`paid-ads-and-attribution.md`: "I don't run paid acquisition").
 
 ---
 
@@ -100,8 +101,11 @@ A commercial page needs:
 ## 6) WHAT WE CAN AND CANNOT DELIVER
 
 **Can:** the commercial page and positioning, the named prospect list, outreach sequences and
-templates, LinkedIn setup, commercial-intent SEO pages, Google Ads on commercial keywords, the
-capability sheet.
+templates, LinkedIn setup, commercial-intent SEO pages, the capability sheet.
+
+**Not offered: Google Ads, on commercial keywords or any other.** Adam doesn't run paid
+acquisition, and bluffing paid-media fluency is banned (`operation-rules.md`, the second hard
+client-facing rule). Say so plainly if a commercial prospect asks.
 
 **Cannot: the relationship.** Commercial is sold face to face over months. We can put the
 client in front of the right 60 people. **The owner has to show up, follow up, and be there
@@ -115,9 +119,11 @@ ever quoting a lead-count number.
 
 ## 7) PRICING AND TIER PLACEMENT
 
-**Not Foundation work.** It is a separate engagement: a setup project (page, list, materials,
-association intros) plus a **monthly outbound retainer**, because it is outbound labour rather
-than infrastructure. Realistically **Growth or Systems tier, or standalone.**
+**Not a plan on the Oct 4 2026 sheet** (`monetization.md`). It is a separate engagement, priced
+on its own: a setup project (page, list, materials, association intros) plus a **monthly
+outbound retainer**, because it is outbound labour rather than infrastructure. (This file once
+placed it at "Growth or Systems tier"; those tier names belonged to the July ladder, which is
+history.)
 
 **Sell it on a different promise:** not "more leads," but *"you will be in front of the 60
 people who control the contracts in your county."*

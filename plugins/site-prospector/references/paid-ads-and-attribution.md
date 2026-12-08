@@ -91,8 +91,9 @@ change. **Check current platform docs rather than quoting a figure from memory.*
 
 ### 5a. The honest answer is "neither" — and that is a fine answer
 
-The current stack is **organic**: Google Business Profile, local SEO, reviews, missed-call
-text-back. There is no ad spend to optimize.
+The current stack is **organic**: Google Business Profile, local SEO and reviews (the Oct 4
+2026 sheet in `monetization.md`). Missed-call text-back was named here in July; it is neither
+built nor sold. There is no ad spend to optimize.
 
 If a prospect asks this, **do not bluff.** Say:
 
@@ -120,7 +121,7 @@ is built for businesses with hundreds of monthly conversions.**
 So for a solo trade the honest recommendation stays what it already is: **GBP and reviews**.
 That is not a smaller version of paid ads, it is the correct answer at that volume.
 
-**If a paid-ads tier is ever added to the ladder** (see `monetization.md`), the volume
+**If a paid-ads plan is ever added to the sheet** (see `monetization.md`), the volume
 threshold is the gate. Below ~50 conversions/week, sell organic. Above it, closed-won
 feedback is mandatory and is the thing worth charging for.
 

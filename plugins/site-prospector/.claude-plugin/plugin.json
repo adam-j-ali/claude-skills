@@ -1,7 +1,7 @@
 {
   "name": "site-prospector",
   "description": "Find local businesses worth pitching a free demo website to, verify the facts, build & deploy via site-forge, and draft tailored outreach — all logged to a bounded ledger.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": { "name": "Adam J Ali", "url": "https://github.com/adam-j-ali" },
   "homepage": "https://github.com/adam-j-ali/claude-skills",
   "license": "MIT",
