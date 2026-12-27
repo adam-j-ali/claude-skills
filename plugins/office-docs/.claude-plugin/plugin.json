@@ -1,0 +1,18 @@
+{
+  "name": "office-docs",
+  "description": "Create, edit, check and render Word, PowerPoint and PDF files: proves an edit changed only what was asked, catches decks PowerPoint refuses, and checks files against WCAG 2.1 AA.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Adam J Ali",
+    "url": "https://github.com/adam-j-ali"
+  },
+  "homepage": "https://github.com/adam-j-ali/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "docx",
+    "pptx",
+    "pdf",
+    "accessibility",
+    "office"
+  ]
+}

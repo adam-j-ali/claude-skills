@@ -1,0 +1,18 @@
+{
+  "name": "diagrams",
+  "description": "Plan, draw and check a diagram for a page, slide, document or README: 45 types with their own limits, connector rules, a 14px text floor, and a checker for overlapping lines and clipped labels.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Adam J Ali",
+    "url": "https://github.com/adam-j-ali"
+  },
+  "homepage": "https://github.com/adam-j-ali/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "diagram",
+    "flowchart",
+    "svg",
+    "accessibility",
+    "design"
+  ]
+}

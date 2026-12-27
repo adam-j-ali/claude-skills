@@ -1,0 +1,18 @@
+{
+  "name": "human-voice",
+  "description": "Audit or rewrite any text so it reads like a plain-spoken person wrote it: 70 catalogued AI tells with fixes, one set of house rules, and a checker for drafts, Office files, web pages and source code.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Adam J Ali",
+    "url": "https://github.com/adam-j-ali"
+  },
+  "homepage": "https://github.com/adam-j-ali/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "editing",
+    "humanize",
+    "ai-writing",
+    "style"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "adamjali",
-  "description": "Practical Claude Code skills: deep-dive research & teardowns, web build/deploy, image search, repo audit, disk cleanup, outreach, and a skill generator.",
+  "description": "Practical Claude Code skills: research and teardowns, writing, diagrams, Office files, web build and deploy, image search, repo audit, disk cleanup, outreach, and a skill generator.",
   "owner": { "name": "Adam J Ali", "url": "https://github.com/adam-j-ali" },
   "plugins": [
     {
@@ -83,6 +83,33 @@
       "license": "MIT",
       "category": "productivity",
       "keywords": ["email", "broadcast", "newsletter", "marketing", "resend"],
+      "homepage": "https://github.com/adam-j-ali/claude-skills"
+    },
+    {
+      "name": "human-voice",
+      "source": "./plugins/human-voice",
+      "description": "Audit or rewrite any text so it reads like a plain-spoken person wrote it: 70 catalogued AI tells with fixes, one set of house rules, and a checker for drafts, Office files, web pages and source code.",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["writing", "editing", "humanize", "ai-writing", "style"],
+      "homepage": "https://github.com/adam-j-ali/claude-skills"
+    },
+    {
+      "name": "diagrams",
+      "source": "./plugins/diagrams",
+      "description": "Plan, draw and check a diagram for a page, slide, document or README: 45 types with their own limits, connector rules, a 14px text floor, and a checker for overlapping lines and clipped labels.",
+      "license": "MIT",
+      "category": "design",
+      "keywords": ["diagram", "flowchart", "svg", "accessibility", "design"],
+      "homepage": "https://github.com/adam-j-ali/claude-skills"
+    },
+    {
+      "name": "office-docs",
+      "source": "./plugins/office-docs",
+      "description": "Create, edit, check and render Word, PowerPoint and PDF files: proves an edit changed only what was asked, catches decks PowerPoint refuses, and checks files against WCAG 2.1 AA.",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["docx", "pptx", "pdf", "accessibility", "office"],
       "homepage": "https://github.com/adam-j-ali/claude-skills"
     }
   ]
